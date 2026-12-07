@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280" />
+<title>高铁购票系统 · 交互原型（演示数据）</title>
+<style>
+:root{
+  --blue:#1668DC; --blue-l:#E8F1FF; --blue-d:#0E4CA8;
+  --green:#16A34A; --green-l:#E7F7ED;
+  --amber:#F59E0B; --amber-l:#FFF6E5;
+  --red:#DC2626; --red-l:#FDECEC;
+  --gray:#6B7280; --gray-l:#F1F3F5;
+  --bg:#F5F7FA; --card:#FFFFFF; --line:#E5E7EB;
+  --t1:#1F2937; --t2:#6B7280; --nav:#1F2937;
+  --r:6px; --sh:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.09);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--t1);
+  font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;}
+h1,h2,h3,h4,p{margin:0;}
+.t2{color:var(--t2);}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+
+/* ---------- 布局 ---------- */
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+main.container{padding-top:20px;padding-bottom:80px;}
+.topbar{background:var(--nav);color:#fff;height:56px;position:sticky;top:0;z-index:60;}
+.topbar .bar{height:56px;display:flex;align-items:center;gap:24px;}
+.brand-sm{display:flex;align-items:center;gap:8px;font-size:16px;white-space:nowrap;}
+.logo{width:26px;height:26px;border-radius:5px;background:var(--blue);color:#fff;display:inline-flex;
+  align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;}
+.nav{display:flex;gap:4px;flex:1;}
+.navitem{background:none;border:0;color:#C9D1DB;padding:8px 14px;font-size:14px;cursor:pointer;border-radius:4px;}
+.navitem:hover{color:#fff;background:rgba(255,255,255,.08);}
+.navitem.on{color:#fff;background:rgba(22,104,220,.9);font-weight:600;}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap;}
+.who .link{background:none;border:0;color:#9FB3CC;cursor:pointer;font-size:13px;padding:4px;}
+.who .link:hover{color:#fff;}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 20px;border-bottom:1px solid var(--line);}
+.card-h h2{font-size:16px;font-weight:600;}
+.card-h .sub{font-size:12px;color:var(--t2);}
+.card-b{padding:20px;}
+.card + .card{margin-top:16px;}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+.spacer{flex:1;}
+
+/* ---------- 表单 ---------- */
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:13px;color:var(--t2);}
+.input,select.input{
+  height:40px;border:1px solid var(--line);border-radius:var(--r);background:#fff;
+  padding:0 12px;font-size:14px;color:var(--t1);min-width:150px;outline:none;
+}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,104,220,.12);}
+.input.sm{height:34px;font-size:13px;}
+.input.err{border-color:var(--red);background:var(--red-l);}
+.err-tip{color:var(--red);font-size:12px;margin-top:4px;}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;}
+.check input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer;}
+
+/* ---------- 按钮 ---------- */
+.btn{height:40px;padding:0 18px;border-radius:var(--r);font-size:15px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--t1);transition:.15s;}
+.btn:hover{border-color:#CBD5E1;background:#FAFBFC;}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;}
+.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d);}
+.btn.danger{color:var(--red);border-color:#F5C6C6;}
+.btn.danger:hover{background:var(--red-l);border-color:var(--red);}
+.btn.dangerfill{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;}
+.btn.ghost{background:none;border-color:transparent;color:var(--blue);padding:0 8px;}
+.btn.ghost:hover{background:var(--blue-l);}
+.btn.sm{height:32px;font-size:14px;padding:0 12px;}
+.btn.block{width:100%;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;font-size:13px;padding:2px 4px;}
+.link:hover{text-decoration:underline;}
+.link.danger{color:var(--red);}
+.link.muted{color:var(--t2);}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.45);
+  border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;}
+table.tb th{text-align:left;font-weight:600;color:var(--t2);background:#FAFBFC;
+  padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px;}
+table.tb td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;}
+table.tb tbody tr:hover{background:#FAFCFF;}
+table.tb tbody tr.clickable{cursor:pointer;}
+table.tb tbody tr.on{background:var(--blue-l);}
+table.tb tbody tr:last-child td{border-bottom:0;}
+.tb .num{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;}
+.tb .strong{font-weight:600;}
+.tb .hd{font-size:14px;font-weight:600;}
+
+/* ---------- 标签 ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;
+  font-size:12px;font-weight:500;white-space:nowrap;}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;}
+.pill.g{color:var(--green);background:var(--green-l);}
+.pill.a{color:#B45309;background:var(--amber-l);}
+.pill.r{color:var(--red);background:var(--red-l);}
+.pill.b{color:var(--blue);background:var(--blue-l);}
+.pill.n{color:var(--gray);background:var(--gray-l);}
+.pill.role{color:#fff;background:rgba(255,255,255,.16);}
+
+/* ---------- 登录 ---------- */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#EEF3FA 0%,#F5F7FA 60%);padding:40px 20px;}
+.login-card{width:430px;padding:32px;background:#fff;border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.08);}
+.login-card .brand{display:flex;gap:12px;align-items:center;margin-bottom:24px;}
+.login-card .brand .logo{width:38px;height:38px;font-size:18px;border-radius:8px;}
+.login-card h1{font-size:20px;font-weight:600;}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:22px;}
+.tab{background:none;border:0;padding:10px 2px;font-size:15px;color:var(--t2);cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
+.login-card .field{margin-bottom:16px;}
+.demo-acc{margin-top:18px;padding:10px 12px;background:var(--bg);border-radius:var(--r);
+  font-size:12px;color:var(--t2);line-height:1.8;}
+.demo-acc b{color:var(--t1);}
+
+/* ---------- 提示 / 状态块 ---------- */
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--r);
+  font-size:13px;margin-bottom:16px;border:1px solid;}
+.banner.err{background:var(--red-l);border-color:#F5C6C6;color:#8F1D1D;}
+.banner.ok{background:var(--green-l);border-color:#BFE7CD;color:#14532D;}
+.banner.info{background:var(--blue-l);border-color:#CFE1FF;color:#123F86;}
+.banner.warn{background:var(--amber-l);border-color:#FBE0AE;color:#8A5300;}
+.banner .x{margin-left:auto;background:none;border:0;cursor:pointer;color:inherit;font-size:15px;}
+
+.empty{padding:52px 20px;text-align:center;color:var(--t2);}
+.empty .ico{width:52px;height:52px;border-radius:50%;background:var(--gray-l);display:flex;
+  align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:#B6BEC9;}
+.empty h3{font-size:15px;color:var(--t1);font-weight:600;margin-bottom:6px;}
+.empty p{font-size:13px;margin-bottom:16px;}
+.errblock{padding:36px 20px;text-align:center;border:1px dashed #F5C6C6;border-radius:var(--r);
+  background:var(--red-l);color:#8F1D1D;}
+.errblock h3{font-size:15px;margin-bottom:6px;}
+.errblock p{font-size:13px;margin-bottom:14px;}
+
+/* ---------- 骨架屏 ---------- */
+.sk{background:linear-gradient(90deg,#EEF1F5 25%,#F6F8FA 37%,#EEF1F5 63%);
+  background-size:400% 100%;animation:skm 1.3s ease infinite;border-radius:4px;height:14px;}
+@keyframes skm{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.sk-row{display:flex;gap:16px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center;}
+.sk-row .sk:nth-child(1){width:90px}.sk-row .sk:nth-child(2){flex:1}
+.sk-row .sk:nth-child(3){width:110px}.sk-row .sk:nth-child(4){width:80px}
+
+/* ---------- 车次行 ---------- */
+.train-line{display:flex;align-items:center;gap:10px;}
+.train-no{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;}
+.timeline{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;}
+.timeline .arr{font-size:17px;font-weight:600;}
+.timeline .dur{font-size:11px;color:var(--t2);border-bottom:1px solid var(--line);padding:0 14px;}
+.avail{font-size:12px;}
+.avail.ok{color:var(--green);}
+.avail.no{color:var(--red);}
+.price{font-size:17px;font-weight:700;color:#B45309;font-variant-numeric:tabular-nums;}
+
+/* ---------- 选座 ---------- */
+.seat-box{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:#FCFDFE;}
+.seat-legend{display:flex;gap:18px;font-size:12px;color:var(--t2);margin-bottom:14px;}
+.seat-legend span{display:inline-flex;align-items:center;gap:6px;}
+.lg{width:16px;height:16px;border-radius:3px;border:1px solid var(--line);background:#fff;}
+.lg.on{background:var(--blue);border-color:var(--blue);}
+.lg.off{background:repeating-linear-gradient(45deg,#F3C9C9,#F3C9C9 3px,#FBE9E9 3px,#FBE9E9 6px);
+  border-color:#F0C4C4;}
+.seat-grid{display:flex;flex-direction:column;gap:8px;max-width:430px;}
+.seat-head,.seat-row{display:grid;grid-template-columns:34px repeat(4,1fr);gap:8px;align-items:center;}
+.seat-head span{font-size:11px;color:var(--t2);text-align:center;}
+.seat-rowno{font-size:12px;color:var(--t2);text-align:right;padding-right:4px;font-variant-numeric:tabular-nums;}
+.seat{height:34px;border-radius:4px;border:1px solid var(--line);background:#fff;font-size:12px;
+  color:var(--t1);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;transition:.1s;}
+.seat:hover:not(.off){border-color:var(--blue);background:var(--blue-l);}
+.seat.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;
+  box-shadow:0 0 0 3px rgba(22,104,220,.18);}
+.seat.off{cursor:not-allowed;color:#B06A6A;border-color:#F0C4C4;
+  background:repeating-linear-gradient(45deg,#F3C9C9,#F3C9C9 3px,#FBE9E9 3px,#FBE9E9 6px);}
+.seat.pos{background:#F7F9FC;border-style:dashed;color:#A6B0BC;cursor:default;}
+
+/* ---------- 席别卡片 ---------- */
+.cls-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.cls{border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;background:#fff;}
+.cls:hover{border-color:var(--blue);}
+.cls.on{border-color:var(--blue);background:var(--blue-l);box-shadow:0 0 0 3px rgba(22,104,220,.1);}
+.cls .n{font-size:15px;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;}
+.cls .p{color:#B45309;font-weight:700;font-variant-numeric:tabular-nums;}
+.cls .s{font-size:12px;color:var(--t2);}
+
+/* ---------- 弹窗 / 抽屉 ---------- */
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:200;display:flex;
+  align-items:center;justify-content:center;padding:24px;animation:fi .15s;}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:8px;width:520px;max-width:100%;max-height:86vh;overflow:auto;
+  box-shadow:0 20px 48px rgba(16,24,40,.24);}
+.modal-h{padding:16px 20px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;}
+.modal-h .x{background:none;border:0;font-size:18px;color:var(--t2);cursor:pointer;line-height:1;}
+.modal-b{padding:20px;}
+.modal-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#FCFDFE;}
+.drawer-mask{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:190;animation:fi .15s;}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:560px;max-width:92vw;background:#fff;z-index:195;
+  display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(16,24,40,.16);animation:sl .18s;}
+@keyframes sl{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.drawer-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+.drawer-h h3{font-size:16px;}
+.drawer-b{padding:20px;overflow:auto;flex:1;}
+
+/* ---------- 明细行 ---------- */
+.dl{display:grid;grid-template-columns:110px 1fr;gap:10px 16px;font-size:13px;}
+.dl dt{color:var(--t2);}
+.dl dd{margin:0;color:var(--t1);}
+.sect-title{font-size:13px;font-weight:600;color:var(--t2);margin:22px 0 10px;padding-bottom:6px;
+  border-bottom:1px solid var(--line);}
+.sect-title:first-child{margin-top:0;}
+
+/* ---------- 支付 ---------- */
+.pay-amt{font-size:34px;font-weight:700;color:#B45309;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.cd{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;}
+.cd.warn{color:var(--amber);}
+.cd.danger{color:var(--red);}
+.pay-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+  border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;cursor:pointer;font-size:14px;}
+.pay-row.on{border-color:var(--blue);background:var(--blue-l);}
+
+/* ---------- 看板 ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh);}
+.kpi .k{font-size:12px;color:var(--t2);margin-bottom:8px;}
+.kpi .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--t2);margin-left:4px;}
+.heat{display:grid;gap:6px;font-size:12px;}
+.heat .hc{padding:10px 4px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums;}
+.heat .hh{color:var(--t2);text-align:center;font-size:11px;padding:4px;}
+.heat .hr{color:var(--t2);font-size:12px;display:flex;align-items:center;}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center;font-size:13px;}
+.bar-track{background:var(--gray-l);border-radius:4px;height:20px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,#1668DC,#4C93F0);border-radius:4px;}
+.bar-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--t2);font-size:12px;}
+
+/* ---------- 座位区间占用表 ---------- */
+.seg-tb td{font-size:12px;}
+.seg-cell{display:flex;flex-direction:column;gap:1px;line-height:1.35;}
+.seg-cell b{font-weight:600;font-size:12px;}
+.seg-cell b.dead{color:#9AA3AF;text-decoration:line-through;}
+.tag-cross{font-size:10.5px;font-weight:500;color:#B45309;background:var(--amber-l);
+  border:1px solid #FBE0AE;border-radius:3px;padding:0 4px;margin-left:2px;}
+.seg-cell span{font-size:11px;color:var(--t2);}
+.seg-free{color:var(--green);font-size:12px;}
+.seg-dead{color:#9AA3AF;font-size:12px;text-decoration:line-through;}
+.seg-none{color:#C3C9D2;font-size:12px;}
+
+/* ---------- Toast ---------- */
+#toast-wrap{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:400;display:flex;
+  flex-direction:column;gap:8px;align-items:center;pointer-events:none;}
+.toast{background:#1F2937;color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;
+  box-shadow:0 8px 24px rgba(16,24,40,.28);animation:tin .18s;max-width:560px;}
+.toast.ok{background:#14532D;}
+.toast.err{background:#8F1D1D;}
+.toast.warn{background:#8A5300;}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ---------- 演示控制台 ---------- */
+.demo{position:fixed;right:18px;bottom:18px;z-index:300;font-size:12px;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+.demo-tab{background:#111827;color:#fff;border:0;border-radius:16px;height:32px;padding:0 14px;
+  cursor:pointer;box-shadow:0 6px 18px rgba(16,24,40,.28);font-size:12px;}
+.demo-body{width:280px;background:#111827;color:#E5E7EB;border-radius:8px;padding:12px;
+  margin-bottom:8px;box-shadow:0 16px 40px rgba(16,24,40,.4);}
+.demo-t{font-size:11px;color:#9CA3AF;margin-bottom:10px;}
+.demo-grp{margin-bottom:10px;}
+.demo-grp b{display:block;font-size:11px;color:#9CA3AF;margin-bottom:5px;font-weight:500;}
+.demo-grp button{display:block;width:100%;text-align:left;background:#1F2937;color:#E5E7EB;
+  border:1px solid #374151;border-radius:4px;padding:6px 9px;margin-bottom:4px;cursor:pointer;font-size:11.5px;}
+.demo-grp button:hover{background:#374151;border-color:#4B5563;}
+.demo-note{font-size:10.5px;color:#6B7280;line-height:1.5;border-top:1px solid #374151;padding-top:8px;}
+.watermark{position:fixed;left:16px;bottom:14px;font-size:11px;color:#9AA3AF;z-index:100;
+  background:rgba(255,255,255,.8);padding:3px 8px;border-radius:4px;border:1px solid var(--line);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-wrap"></div>
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<script>
+/* =====================================================================
+   高铁购票系统 · 交互原型（纯前端，无后端）
+   说明：本文件中的车次、乘客、订单、证件号等全部为课程演示数据，非真实数据。
+   打开方式：双击本文件用 Chrome / Edge 打开即可，无需服务器。
+   ===================================================================== */
+
+/* ---------------- 基础工具 ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const money = n => '¥' + Number(n).toFixed(2);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NOW = new Date();
+const hoursLater = h => new Date(NOW.getTime() + h * 3600000);
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fmtMD = d => `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fmtHM = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtDT = d => `${fmtMD(d)} ${fmtHM(d)}`;
+const maskId = id => id.length >= 8 ? id.slice(0, 4) + '**********' + id.slice(-4) : id;
+const maskPhone = p => p.slice(0, 3) + '****' + p.slice(7);
+const mmss = ms => {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  return pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+};
+
+/* ---------------- 演示数据：车站 / 车次 ---------------- */
+const STATIONS = ['北京', '济南', '南京', '上海'];
+
+function T(no, t, p, status) {
+  return {
+    no, status: status || '运营中',
+    stops: STATIONS.map((name, i) => ({ name, arr: t[i][0], dep: t[i][1] })),
+    price: { '二等座': p[0], '一等座': p[1], '商务座': p[2] }
+  };
+}
+const TRAIN_SEED = [
+  T('G1', [[null, '08:00'], ['09:32', '09:35'], ['11:58', '12:02'], ['13:28', null]],
+    [[184.5, 259.0, 219.0], [295.0, 414.0, 350.0], [553.0, 776.5, 656.5]]),
+  T('G9', [[null, '09:15'], ['10:48', '10:52'], ['13:20', '13:25'], ['14:40', null]],
+    [[188.0, 262.0, 225.0], [300.0, 420.0, 352.0], [560.0, 780.0, 660.0]]),
+  T('D3', [[null, '10:05'], ['11:52', '11:58'], ['14:20', '14:26'], ['16:20', null]],
+    [[152.0, 214.0, 180.0], [240.0, 338.0, 285.0], [440.0, 620.0, 520.0]]),
+  T('G2', [[null, '14:00'], ['15:33', '15:36'], ['18:02', '18:06'], ['19:30', null]],
+    [[184.5, 259.0, 219.0], [295.0, 414.0, 350.0], [553.0, 776.5, 656.5]], '已停运')
+];
+const trainByNo = no => state.trains.find(t => t.no === no) || TRAIN_SEED.find(t => t.no === no);
+const priceOf = (train, cls, a, b) => {
+  let s = 0;
+  for (let i = a; i < b; i++) s += train.price[cls][i];
+  return Math.round(s * 100) / 100;
+};
+const stopName = (train, i) => (train.stops[i] || {}).name || '';
+const durText = train => {
+  const dep = train.stops[0].dep, arr = train.stops[train.stops.length - 1].arr;
+  const m1 = +dep.split(':')[0] * 60 + +dep.split(':')[1];
+  const m2 = +arr.split(':')[0] * 60 + +arr.split(':')[1];
+  return `${Math.floor((m2 - m1) / 60)}小时${pad((m2 - m1) % 60)}分`;
+};
+
+/* ---------------- 演示数据：座位 & 区间占用 ----------------
+   区间记作 [上车站序号, 下车站序号)，左闭右开。
+   G1：北京0 → 济南1 → 南京2 → 上海3
+------------------------------------------------------------- */
+function occSeed() {
+  return {
+    'G1|二等座': {
+      '05A': [
+        { s: 0, e: 1, by: '张*', order: '1023', status: '已支付' },
+        { s: 1, e: 2, by: '李*', order: '1024', status: '已支付' },
+        { s: 2, e: 3, by: '王*', order: '1025', status: '已支付' }
+      ],
+      '05B': [{ s: 1, e: 3, by: '赵*', order: '1026', status: '已支付' }],
+      '05C': [{ s: 0, e: 1, by: '刘*', order: '1027', status: '已退票' }],
+      '06A': [{ s: 2, e: 3, by: '陈*', order: '1028', status: '已支付' }],
+      '07B': [{ s: 0, e: 2, by: '周*', order: '1029', status: '已支付' }]
+    },
+    'G1|一等座': { '02A': [{ s: 1, e: 3, by: '吴*', order: '1030', status: '已支付' }] },
+    'G1|商务座': { '01B': [{ s: 0, e: 2, by: '郑*', order: '1031', status: '已支付' }] },
+    'G9|二等座': { '05A': [{ s: 0, e: 2, by: '孙*', order: '1032', status: '已支付' }] },
+    'D3|二等座': { '06C': [{ s: 1, e: 3, by: '马*', order: '1033', status: '已支付' }] }
+  };
+}
+let OCC = occSeed();
+const recsOf = (no, cls, seat) => ((OCC[no + '|' + cls] || {})[seat] || []);
+const activeRecs = (no, cls, seat) => recsOf(no, cls, seat).filter(r => r.status !== '已退票' && r.status !== '已取消');
+const seatFree = (no, cls, seat, a, b) => !activeRecs(no, cls, seat).some(r => r.s < b && r.e > a);
+const seatTip = (train, cls, seat, a, b) => {
+  const rs = recsOf(train.no, cls, seat);
+  if (!rs.length) return `座位 ${seat}：全程可售`;
+  const free = seatFree(train.no, cls, seat, a, b);
+  const lines = rs.map(r => `${stopName(train, r.s)}→${stopName(train, r.e)}：${r.by}（${r.status}）`);
+  return (free ? '你选的区间可售\n' : '你选的区间已被占用\n') + lines.join('\n');
+};
+
+const SEAT_ROWS = { '二等座': { from: 5, to: 10, cols: ['A', 'B', 'C', 'D'] }, '一等座': { from: 1, to: 4, cols: ['A', 'B', 'C', 'D'] }, '商务座': { from: 1, to: 3, cols: ['A', 'B', 'C'] } };
+const seatList = cls => {
+  const r = SEAT_ROWS[cls], out = [];
+  for (let i = r.from; i <= r.to; i++) for (const c of r.cols) out.push(pad(i) + c);
+  return out;
+};
+const seatCar = cls => (cls === '二等座' ? '3车' : cls === '一等座' ? '1车' : '2车');
+const fullSeat = (cls, seat) => seatCar(cls) + seat;
+const seatText = o => ((o.seats && o.seats.length) ? o.seats : [o.seat]).filter(Boolean).map(s => fullSeat(o.cls, s)).join('、');
+
+/* ---------------- 演示数据：常用乘车人 ---------------- */
+function paxSeed() {
+  return [
+    { id: 'p1', name: '张晓', idno: '330102199805121234', phone: '13800138000', type: '居民身份证', self: true },
+    { id: 'p2', name: '李梅', idno: '320102199911083456', phone: '13912345678', type: '居民身份证' },
+    { id: 'p3', name: '王强', idno: '110105200103074321', phone: '13600001111', type: '居民身份证' }
+  ];
+}
+
+/* ---------------- 演示数据：订单 ---------------- */
+function orderSeed() {
+  const rows = [
+    { train: 'G1', cls: '二等座', seat: '05D', a: 0, b: 2, st: '待支付', h: 52, createdMin: -5 },
+    { train: 'G1', cls: '二等座', seat: '05A', a: 0, b: 1, st: '已支付', h: 264 },
+    { train: 'G9', cls: '一等座', seat: '03B', a: 0, b: 3, st: '已支付', h: 100 },
+    { train: 'D3', cls: '二等座', seat: '07C', a: 0, b: 2, st: '已支付', h: 40 },
+    { train: 'G1', cls: '商务座', seat: '01A', a: 2, b: 3, st: '已支付', h: 12 },
+    { train: 'G1', cls: '二等座', seat: '08B', a: 0, b: 3, st: '已乘车', h: -72 },
+    { train: 'G9', cls: '二等座', seat: '09A', a: 0, b: 1, st: '已退票', h: 30 },
+    { train: 'G1', cls: '二等座', seat: '10C', a: 1, b: 3, st: '已取消', h: 60 }
+  ];
+  const paxes = paxSeed();
+  return rows.map((r, i) => {
+    const tr = TRAIN_SEED.find(t => t.no === r.train);
+    const departAt = hoursLater(r.h);
+    const created = new Date(NOW.getTime() + (r.createdMin != null ? r.createdMin : -2880) * 60000);
+    return {
+      id: 'HT' + fmtDate(NOW).replace(/-/g, '') + pad(i + 1) + '23',
+      trainNo: tr.no, cls: r.cls, seat: r.seat, seats: [r.seat], a: r.a, b: r.b,
+      status: r.st, departAt, createdAt: created,
+      amount: priceOf(tr, r.cls, r.a, r.b),
+      pax: [paxes[i % 2 === 0 ? 0 : 1].name],
+      refundFee: r.st === '已退票' ? Math.round(priceOf(tr, r.cls, r.a, r.b) * 0.05 * 100) / 100 : null
+    };
+  }).map(o => {
+    o.expireAt = o.createdAt.getTime() + 30 * 60000;
+    return o;
+  });
+}
+
+/* ---------------- 演示数据：候补 ---------------- */
+function wlSeed() {
+  return [
+    { id: 'HB' + pad(21), from: '北京', to: '上海', date: fmtDate(hoursLater(48)), cls: '二等座',
+      deadline: fmtDT(hoursLater(24)), created: fmtDT(hoursLater(-2)), status: '排队中', pos: 1 },
+    { id: 'HB' + pad(22), from: '济南', to: '南京', date: fmtDate(hoursLater(72)), cls: '一等座',
+      deadline: fmtDT(hoursLater(36)), created: fmtDT(hoursLater(-8)), status: '已作废', pos: null }
+  ];
+}
+
+/* ---------------- 全局状态 ---------------- */
+let state = {};
+function init() {
+  state = {
+    screen: 'login', role: null, user: null, loginTab: 'login',
+    q: { from: '北京', to: '上海', date: fmtDate(NOW) },
+    trains: TRAIN_SEED.map(t => JSON.parse(JSON.stringify(t))),
+    book: { trainNo: null, cls: '二等座', seats: [], pax: ['p1'], a: 0, b: 3 },
+    payOrder: null, paying: false,
+    orders: orderSeed(), wl: wlSeed(), paxs: paxSeed(),
+    oFilter: '全部', oFrom: '', oTo: '',
+    preview: 'ok', conflict: false, demoOpen: false, banner: null,
+    drawer: null, modal: null,
+    adminSeatSel: { train: 'G1', date: fmtDate(NOW), cls: '二等座' },
+    adminTrainNo: 'G1', adminNewTrain: false,
+    dashDate: fmtDate(NOW),
+    lastOrderId: null
+  };
+  OCC = occSeed();
+}
+
+/* ---------------- 通用小片段 ---------------- */
+const statePill = s => {
+  const m = {
+    '待支付': 'a', '已支付': 'g', '已乘车': 'b', '已退票': 'r', '已取消': 'n',
+    '排队中': 'a', '已兑现': 'g', '已作废': 'n', '运营中': 'g', '已停运': 'n'
+  };
+  return `<span class="pill ${m[s] || 'n'}"><i></i>${esc(s)}</span>`;
+};
+const bannerHtml = () => {
+  if (!state.banner) return '';
+  const b = state.banner;
+  return `<div class="banner ${b.type}"><div>${b.text}</div>
+    <button class="x" data-act="closeBanner">✕</button></div>`;
+};
+const skeleton = (n) => {
+  let h = '<div>';
+  for (let i = 0; i < (n || 4); i++) h += `<div class="sk-row"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`;
+  return h + '</div>';
+};
+const errBlock = (msg) => `<div class="errblock">
+  <h3>数据加载失败</h3>
+  <p>${esc(msg || '网络连接超时，请检查网络后重试。')}</p>
+  <button class="btn" data-act="preview:ok">重试</button></div>`;
+const emptyBlock = (title, desc, btnText, act) => `<div class="empty">
+  <div class="ico">◎</div><h3>${esc(title)}</h3><p>${esc(desc || '')}</p>
+  ${btnText ? `<button class="btn primary" data-act="${act || 'go'}" data-to="search">${esc(btnText)}</button>` : ''}</div>`;
+const cardH = (title, right, sub) => `<div class="card-h"><div><h2>${title}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}</div><div>${right || ''}</div></div>`;
+
+/* ---------------- 登录页 ---------------- */
+function LoginScreen() {
+  const isReg = state.loginTab === 'reg';
+  return `<div class="login-wrap"><div class="login-card">
+    <div class="brand"><span class="logo">铁</span>
+      <div><h1>高铁购票系统</h1>
+        <p class="t2" style="font-size:12.5px">软件工程课程设计 · 交互原型（全部为演示数据）</p></div>
+    </div>
+    <div class="tabs">
+      <button class="tab ${!isReg ? 'on' : ''}" data-act="loginTab" data-v="login">登录</button>
+      <button class="tab ${isReg ? 'on' : ''}" data-act="loginTab" data-v="reg">注册</button>
+    </div>
+    <div id="loginErr"></div>
+    <div class="field"><label>账号</label>
+      <input class="input" id="acc" placeholder="请输入账号" value="${isReg ? '' : 'passenger'}" /></div>
+    <div class="field"><label>密码</label>
+      <input class="input" id="pwd" type="password" placeholder="请输入密码" value="${isReg ? '' : '123456'}" /></div>
+    ${isReg ? `<div class="field"><label>确认密码</label>
+      <input class="input" id="pwd2" type="password" placeholder="请再次输入密码" /></div>` : ''}
+    <button class="btn primary block" data-act="${isReg ? 'register' : 'login'}" style="margin-top:4px">
+      ${isReg ? '注册并登录' : '登录'}</button>
+    <div class="demo-acc">
+      <b>演示账号</b><br />
+      乘客：<b>passenger</b> / 123456　管理员：<b>admin</b> / 123456<br />
+      密码在真实系统中以加盐哈希方式存储，原型不校验真实密码。
+    </div>
+  </div></div>`;
+}
+
+/* ---------------- 顶部导航 ---------------- */
+function Topbar() {
+  const menus = state.role === 'admin'
+    ? [['admin-trains', '车次管理'], ['admin-orders', '订单管理'], ['admin-seats', '座位区间占用'], ['admin-dashboard', '运营数据看板']]
+    : [['search', '查票'], ['orders', '我的订单'], ['waitlist', '候补'], ['passengers', '常用乘车人']];
+  return `<header class="topbar"><div class="container bar">
+    <div class="brand-sm"><span class="logo">铁</span><b>高铁购票系统</b></div>
+    <nav class="nav">${menus.map(([s, l]) =>
+      `<button class="navitem ${state.screen === s ? 'on' : ''}" data-act="go" data-to="${s}">${l}</button>`).join('')}</nav>
+    <div class="who"><span class="pill role">${state.role === 'admin' ? '管理员' : '乘客'}</span>
+      <b>${esc(state.user)}</b>
+      <button class="link" data-act="logout">退出登录</button></div>
+  </div></header>`;
+}
+
+/* ---------------- 查票页 ---------------- */
+function resultTrains() {
+  const a = STATIONS.indexOf(state.q.from), b = STATIONS.indexOf(state.q.to);
+  if (a < 0 || b < 0 || a >= b) return [];
+  return state.trains.filter(t => t.status === '运营中');
+}
+function SearchScreen() {
+  const list = resultTrains();
+  const a = STATIONS.indexOf(state.q.from), b = STATIONS.indexOf(state.q.to);
+  const sub = state.preview === 'ok' ? `共 ${list.length} 趟车次 · 余票与票价按你选择的区间实时计算` : '';
+  let body;
+  if (state.preview === 'loading') {
+    body = skeleton(4);
+  } else if (state.preview === 'error') {
+    body = errBlock('车次查询服务响应超时（示例：查询耗时 812ms，超过 500ms 目标）。');
+  } else if (state.preview === 'empty' || !list.length) {
+    body = emptyBlock('该日期这条线路暂时没有车次', `出发地「${state.q.from}」到「${state.q.to}」，${state.q.date}。可以换个日期看看，或直接登记候补。`, '登记候补', 'goWaitlist');
+  } else {
+    body = `<div class="table-wrap"><table class="tb">
+      <thead><tr>
+        <th style="width:130px">车次</th><th style="width:250px">出发 → 到达（含历时）</th>
+        <th>乘坐区间</th>
+        <th style="width:120px">二等座票价</th><th style="width:100px">余票</th><th style="width:150px"></th>
+      </tr></thead><tbody>
+      ${list.map(t => {
+        const free = seatList('二等座').filter(s => seatFree(t.no, '二等座', s, a, b)).length;
+        return `<tr class="clickable" data-act="trainDetail" data-no="${t.no}">
+          <td><span class="train-no">${t.no}</span><div class="avail ${free ? 'ok' : 'no'}">${free ? '有票' : '无票'}</div></td>
+          <td><div class="timeline"><span class="arr">${t.stops[a].dep || '—'}</span>
+            <span class="dur">${durText(t)}</span><span class="arr">${t.stops[b].arr || '—'}</span></div>
+            <div class="t2" style="font-size:12px">${t.stops[a].name} → ${t.stops[b].name}</div></td>
+          <td>${stopName(t, a)} → ${stopName(t, b)}</td>
+          <td><span class="price">${money(priceOf(t, '二等座', a, b))}</span></td>
+          <td>${free ? `<span class="avail ok">剩 ${free} 张</span>` : `<span class="avail no">已售完</span>`}</td>
+          <td style="text-align:right">${free
+            ? `<button class="btn primary sm" data-act="book" data-no="${t.no}">选座购票</button>`
+            : `<button class="btn sm" data-act="goWaitlist" data-no="${t.no}">登记候补</button>`}</td>
+        </tr>`;
+      }).join('')}
+      </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+    <div class="card">
+      ${cardH('车次查询', `<span class="sub">演示数据</span>`)}
+      <div class="card-b">
+        <div class="row">
+          <div class="field"><label>出发站</label>
+            <select class="input" id="qFrom">${STATIONS.map(s => `<option ${s === state.q.from ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>到达站</label>
+            <select class="input" id="qTo">${STATIONS.map(s => `<option ${s === state.q.to ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>乘车日期</label>
+            <input class="input" type="date" id="qDate" value="${state.q.date}" /></div>
+          <button class="btn primary" data-act="query">查询</button>
+          <div class="spacer"></div>
+          <div class="t2" style="font-size:12px">区间票价按实际乘坐区间累加计算</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      ${cardH('车次列表', '', sub)}
+      ${body}
+    </div>`;
+}
+function TrainDrawer() {
+  const tr = state.trains.find(x => x.no === state.drawerTrain) || state.trains[0];
+  const a = STATIONS.indexOf(state.q.from), b = STATIONS.indexOf(state.q.to);
+  return `<div class="drawer-mask" data-act="closeDrawer"></div>
+  <aside class="drawer">
+    <div class="drawer-h"><h3>${tr.no} 车次详情</h3><button class="link" data-act="closeDrawer">关闭 ✕</button></div>
+    <div class="drawer-b">
+      <div class="sect-title">基础信息</div>
+      <dl class="dl">
+        <dt>车次号</dt><dd><b>${tr.no}</b>（${tr.status}）</dd>
+        <dt>始发 / 终到</dt><dd>${tr.stops[0].name} → ${tr.stops[tr.stops.length - 1].name}</dd>
+        <dt>全程历时</dt><dd>${durText(tr)}</dd>
+      </dl>
+      <div class="sect-title">经停站与时刻</div>
+      <table class="tb"><thead><tr><th>站序</th><th>站名</th><th>到达</th><th>出发</th></tr></thead><tbody>
+        ${tr.stops.map((s, i) => `<tr><td>${i}</td><td class="${(i >= a && i <= b) ? 'strong' : ''}">${s.name}</td>
+          <td class="t2">${s.arr || '—'}</td><td class="t2">${s.dep || '—'}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="sect-title">本次乘坐区间票价（${stopName(tr, a)} → ${stopName(tr, b)}）</div>
+      <table class="tb"><thead><tr><th>席别</th><th>区间单价</th><th>可售座位</th></tr></thead><tbody>
+        ${['二等座', '一等座', '商务座'].map(c => {
+          const free = seatList(c).filter(s => seatFree(tr.no, c, s, a, b)).length;
+          return `<tr><td>${c}</td><td class="num">${money(priceOf(tr, c, a, b))}</td>
+            <td>${free ? `<span class="avail ok">剩 ${free} 个</span>` : '<span class="avail no">已售完</span>'}</td></tr>`;
+        }).join('')}
+      </tbody></table>
+      <div style="margin-top:22px;display:flex;gap:10px">
+        <button class="btn primary" data-act="book" data-no="${tr.no}">继续购票</button>
+        <button class="btn" data-act="closeDrawer">返回列表</button>
+      </div>
+    </div>
+  </aside>`;
+}
+
+/* ---------------- 订单确认 / 选座 ---------------- */
+function ConfirmScreen() {
+  const t = trainByNo(state.book.trainNo);
+  const { cls, a, b } = state.book;
+  const seats = state.book.seats || [];
+  const price = priceOf(t, cls, a, b);
+  const paxCount = state.book.pax.length;
+  const total = price * Math.max(paxCount, 1);
+  const rows = SEAT_ROWS[cls];
+
+  let grid = '';
+  grid += `<div class="seat-head"><span></span>${rows.cols.map(c => `<span>${c}</span>`).join('')}${
+    rows.cols.length === 3 ? '<span></span>' : ''}</div>`;
+  for (let i = rows.from; i <= rows.to; i++) {
+    grid += `<div class="seat-row"><span class="seat-rowno">${pad(i)}</span>`;
+    rows.cols.forEach(c => {
+      const code = pad(i) + c;
+      const free = seatFree(t.no, cls, code, a, b);
+      const on = seats.includes(code);
+      grid += `<button class="seat ${on ? 'on' : ''} ${free ? '' : 'off'}"
+        ${free ? `data-act="pickSeat" data-seat="${code}"` : 'disabled'}
+        title="${esc(seatTip(t, cls, code, a, b))}">${code}</button>`;
+    });
+    if (rows.cols.length === 3) grid += '<span></span>';
+    grid += '</div>';
+  }
+
+  return `${bannerHtml()}
+  <div class="card">
+    <div class="card-b" style="display:flex;align-items:center;gap:18px;padding:16px 20px">
+      <div class="train-no" style="font-size:20px">${t.no}</div>
+      <div><div style="font-weight:600">${state.q.date}　${stopName(t, a)} → ${stopName(t, b)}</div>
+        <div class="t2" style="font-size:12px">${t.stops[a].dep} 开 · ${t.stops[b].arr} 到 · ${durText(t)} · 全程 ${t.stops.length - 1} 段区间</div></div>
+      <div class="spacer"></div>
+      <button class="link" data-act="go" data-to="search">← 返回车次列表</button>
+    </div>
+  </div>
+
+  <div class="card">
+    ${cardH('1. 选择席别', `<span class="sub">票价按 ${stopName(t, a)} → ${stopName(t, b)} 区间计算</span>`)}
+    <div class="card-b">
+      <div class="cls-grid">
+        ${['二等座', '一等座', '商务座'].map(c => {
+          const free = seatList(c).filter(s => seatFree(t.no, c, s, a, b)).length;
+          return `<div class="cls ${c === cls ? 'on' : ''}" data-act="pickCls" data-cls="${c}">
+            <div class="n"><span>${c}</span><span class="p">${money(priceOf(t, c, a, b))}</span></div>
+            <div class="s">${free ? `可售 ${free} 个座位` : '该区间已售完'}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    ${cardH('2. 选择座位', `<span class="sub">${seatCar(cls)} · ${cls}</span>`)}
+    <div class="card-b">
+      <div class="seat-box">
+        <div class="seat-legend">
+          <span><i class="lg"></i>本区间可买</span>
+          <span><i class="lg off"></i>已被占用（不可选）</span>
+          <span><i class="lg on"></i>已选中</span>
+          <span style="color:#9AA3AF">悬停座位号可查看该座位各区间的占用情况</span>
+        </div>
+        <div class="seat-grid">${grid}</div>
+        <div style="margin-top:16px;font-size:12.5px;color:#6B7280">
+          ${seats.length
+            ? `已选 <b style="color:#1668DC">${seats.length} / ${Math.max(paxCount, 1)}</b> 个座位：<b style="color:#1668DC">${seats.map(s => fullSeat(cls, s)).join('、')}</b>（${stopName(t, a)} → ${stopName(t, b)}）`
+            : '请在上方点选座位（每位乘车人各选 1 个）。绿框座位表示这段区间没被占用，可以购买。'}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    ${cardH('3. 选择乘车人', `<button class="link" data-act="go" data-to="passengers">+ 维护常用乘车人</button>`)}
+    <div class="card-b">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${state.paxs.map(p => `<label class="check" style="padding:8px 0">
+          <input type="checkbox" data-act="pickPax" data-id="${p.id}" ${state.book.pax.includes(p.id) ? 'checked' : ''} />
+          <span><b>${esc(p.name)}</b>　<span class="t2">${p.type} ${maskId(p.idno)}　${maskPhone(p.phone)}</span></span>
+        </label>`).join('')}
+      </div>
+      ${paxCount === 0 ? '<div class="err-tip">请至少勾选一位乘车人。</div>' : ''}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-b" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div>
+        <div class="t2" style="font-size:12px">费用合计（${cls} ${money(price)} × ${Math.max(paxCount, 1)} 人）</div>
+        <div style="font-size:22px;font-weight:700;color:#B45309" class="mono">${money(total)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="t2" style="font-size:12px">需为 ${Math.max(paxCount, 1)} 位乘车人各选一个座位，已选 ${seats.length} 个</span>
+        <label class="check"><input type="checkbox" id="agree" /> 我已阅读并同意《购票须知》</label>
+        <button class="btn primary" data-act="submitOrder" ${state.paying ? 'disabled' : ''}>
+          ${state.paying ? '<span class="spin"></span>提交中…' : '提交订单'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 模拟支付 ---------------- */
+function PayScreen() {
+  const o = state.payOrder;
+  if (!o) return emptyBlock('没有待支付的订单', '订单可能已经支付或超时取消。', '查看我的订单', 'goOrders');
+  const t = trainByNo(o.trainNo);
+  return `<div class="card">
+    <div class="card-h"><h2>订单提交成功，请在 30 分钟内完成支付</h2>
+      <div>剩余时间 <span class="cd warn" id="cd">--:--</span></div></div>
+    <div class="card-b">
+      <div style="display:flex;gap:32px;align-items:flex-start">
+        <div style="flex:1">
+          <dl class="dl">
+            <dt>订单号</dt><dd class="mono">${o.id}</dd>
+            <dt>车次</dt><dd><b>${t.no}</b>　${o.cls}</dd>
+            <dt>乘车日期</dt><dd>${fmtDate(o.departAt)} ${t.stops[0].dep} 开</dd>
+            <dt>区间</dt><dd>${stopName(t, o.a)} → ${stopName(t, o.b)}</dd>
+            <dt>座位</dt><dd><b>${seatText(o)}</b></dd>
+            <dt>乘车人</dt><dd>${o.pax.join('、')}</dd>
+            <dt>出票状态</dt><dd>${statePill(o.status)}</dd>
+          </dl>
+          <div class="sect-title">支付方式（模拟支付，不接真实渠道）</div>
+          <div class="pay-row on"><span>◎ 模拟钱包支付</span><span class="t2">余额充足</span></div>
+          <div class="pay-row"><span>◎ 模拟银行卡</span><span class="t2">尾号 8888</span></div>
+        </div>
+        <div style="width:300px;text-align:right">
+          <div class="t2" style="font-size:12px">应付金额</div>
+          <div class="pay-amt">${money(o.amount)}</div>
+          <div class="banner warn" style="margin:16px 0;text-align:left;font-size:12px">
+            超过 30 分钟未支付，订单将自动取消，座位区间自动释放。
+          </div>
+          <button class="btn primary block" data-act="pay" ${state.paying ? 'disabled' : ''}>
+            ${state.paying ? '<span class="spin"></span>支付处理中…' : '确认支付 ' + money(o.amount)}</button>
+          <button class="btn block" style="margin-top:10px" data-act="abandon">放弃支付（取消订单）</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 我的订单 ---------------- */
+const ORDER_TABS = ['全部', '待支付', '已支付', '已乘车', '已退票', '已取消'];
+function filteredOrders() {
+  return state.orders.filter(o => {
+    if (state.oFilter !== '全部' && o.status !== state.oFilter) return false;
+    const d = fmtDate(o.departAt);
+    if (state.oFrom && d < state.oFrom) return false;
+    if (state.oTo && d > state.oTo) return false;
+    return true;
+  });
+}
+function OrdersScreen() {
+  const list = filteredOrders();
+  let body;
+  if (state.preview === 'loading') body = skeleton(5);
+  else if (state.preview === 'error') body = errBlock('订单服务暂时不可用（示例错误）。');
+  else if (state.preview === 'empty' || !list.length) {
+    body = state.oFilter === '全部' && !state.oFrom && !state.oTo
+      ? emptyBlock('还没有订单，去挑一趟车吧', '选好车次和座位后，订单会出现在这里。', '去查票')
+      : emptyBlock('没有符合筛选条件的订单', '试试清空状态筛选或调整日期范围。', '清空筛选条件', 'clearFilter');
+  } else {
+    body = `<div class="table-wrap"><table class="tb"><thead><tr>
+      <th style="width:190px">订单号</th><th>车次 / 区间</th><th style="width:120px">乘车日期</th>
+      <th style="width:90px">乘车人</th><th style="width:110px">金额</th>
+      <th style="width:90px">状态</th><th style="width:190px">操作</th></tr></thead><tbody>
+      ${list.map(o => {
+        const t = trainByNo(o.trainNo);
+        return `<tr class="clickable ${state.lastOrderId === o.id ? 'on' : ''}" data-act="orderDetail" data-id="${o.id}">
+          <td class="mono" style="font-size:12px">${o.id}</td>
+          <td><div class="strong">${t.no}　${stopName(t, o.a)} → ${stopName(t, o.b)}</div>
+            <div class="t2" style="font-size:12px">${o.cls}　${seatText(o)}</div></td>
+          <td class="mono">${fmtDate(o.departAt)}</td>
+          <td>${esc(o.pax.join('、'))}</td>
+          <td class="num">${money(o.amount)}</td>
+          <td>${statePill(o.status)}</td>
+          <td style="white-space:nowrap">
+            ${o.status === '待支付' ? `<button class="btn primary sm" data-act="payOrder" data-id="${o.id}">去支付</button>
+              <button class="btn sm danger" data-act="cancelOrder" data-id="${o.id}">取消</button>` : ''}
+            ${o.status === '已支付' ? `<button class="btn sm danger" data-act="refundAsk" data-id="${o.id}">退票</button>
+              <button class="btn sm" data-act="rebookAsk" data-id="${o.id}">改签</button>` : ''}
+            ${o.status === '已退票' ? `<button class="link" data-act="orderDetail" data-id="${o.id}">查看退款</button>` : ''}
+            ${o.status === '已乘车' || o.status === '已取消' ? `<span class="t2" style="font-size:12px">无可用操作</span>` : ''}
+          </td></tr>`;
+      }).join('')}
+      </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+  <div class="card">
+    <div class="card-b">
+      <div class="row">
+        <div class="field"><label>订单状态</label>
+          <div style="display:flex;gap:6px">
+            ${ORDER_TABS.map(s => `<button class="btn sm ${state.oFilter === s ? 'primary' : ''}"
+              data-act="filterStatus" data-v="${s}">${s}</button>`).join('')}
+          </div></div>
+        <div class="field"><label>乘车日期从</label><input class="input sm" type="date" id="oFrom" value="${state.oFrom}" /></div>
+        <div class="field"><label>到</label><input class="input sm" type="date" id="oTo" value="${state.oTo}" /></div>
+        <button class="btn primary" data-act="queryOrders">查询</button>
+        <button class="btn" data-act="clearFilter">清空筛选</button>
+        <div class="spacer"></div>
+        <div class="t2" style="font-size:12px">共 ${list.length} 条订单</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">${cardH('订单列表', '', '点击任意一行查看订单详情')}${body}</div>`;
+}
+function OrderDrawer() {
+  const o = state.orders.find(x => x.id === state.drawerOrder);
+  const t = trainByNo(o.trainNo);
+  return `<div class="drawer-mask" data-act="closeDrawer"></div>
+  <aside class="drawer">
+    <div class="drawer-h"><h3>订单详情</h3><button class="link" data-act="closeDrawer">关闭 ✕</button></div>
+    <div class="drawer-b">
+      ${bannerHtml()}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <span class="mono t2" style="font-size:12px">${o.id}</span>${statePill(o.status)}</div>
+      <div class="sect-title">行程信息</div>
+      <dl class="dl">
+        <dt>车次</dt><dd><b>${t.no}</b>　${o.cls}</dd>
+        <dt>乘车日期</dt><dd>${fmtDate(o.departAt)}</dd>
+        <dt>出发 / 到达</dt><dd>${stopName(t, o.a)} ${t.stops[o.a].dep} → ${stopName(t, o.b)} ${t.stops[o.b].arr}</dd>
+        <dt>占用区间</dt><dd>${stopName(t, o.a)} → ${stopName(t, o.b)}（第 ${o.a} 站到第 ${o.b} 站）</dd>
+        <dt>座位</dt><dd><b>${seatText(o)}</b></dd>
+        <dt>乘车人</dt><dd>${o.pax.map(p => esc(p) + '（' + maskId((state.paxs.find(x => x.name === p) || {}).idno || '') + '）').join('、')}</dd>
+      </dl>
+      <div class="sect-title">费用明细</div>
+      <dl class="dl">
+        <dt>票价</dt><dd class="mono">${money(o.amount)}</dd>
+        <dt>优惠</dt><dd>—</dd>
+        <dt>实付</dt><dd class="mono" style="font-weight:700">${money(o.amount)}</dd>
+        ${o.status === '已退票' ? `<dt>退票手续费</dt><dd class="mono" style="color:#DC2626">−${money(o.refundFee || 0)}（${refundTier(o).label}）</dd>
+          <dt>实退金额</dt><dd class="mono" style="font-weight:700;color:#16A34A">${money(o.amount - (o.refundFee || 0))}</dd>` : ''}
+      </dl>
+      <div class="sect-title">操作记录</div>
+      <div class="t2" style="font-size:12.5px;line-height:2">
+        ${fmtDT(o.createdAt)}　提交订单<br />
+        ${o.status !== '待支付' ? fmtDT(new Date(o.createdAt.getTime() + 3 * 60000)) + '　模拟支付成功<br />' : ''}
+        ${o.status === '已退票' ? fmtDT(new Date(o.createdAt.getTime() + 40 * 60000)) + '　退票成功，区间已释放<br />' : ''}
+        ${o.status === '已取消' ? fmtDT(new Date(o.createdAt.getTime() + 30 * 60000)) + '　订单超时未支付，自动取消<br />' : ''}
+      </div>
+      <div style="margin-top:22px;display:flex;gap:10px">
+        ${o.status === '待支付' ? `<button class="btn primary" data-act="payOrder" data-id="${o.id}">去支付</button>
+          <button class="btn danger" data-act="cancelOrder" data-id="${o.id}">取消订单</button>` : ''}
+        ${o.status === '已支付' ? `<button class="btn danger" data-act="refundAsk" data-id="${o.id}">申请退票</button>
+          <button class="btn" data-act="rebookAsk" data-id="${o.id}">改签</button>` : ''}
+        <button class="btn" data-act="closeDrawer">关闭</button>
+      </div>
+    </div>
+  </aside>`;
+}
+
+/* 退票档位计算（开车时间为准） */
+function refundTier(o) {
+  const hours = (o.departAt.getTime() - Date.now()) / 3600000;
+  if (hours >= 24 * 8) return { rate: 0, label: '距开车 8 天以上，免手续费' };
+  if (hours >= 48) return { rate: 0.05, label: '距开车 48 小时以上，手续费 5%' };
+  if (hours >= 24) return { rate: 0.10, label: '距开车 24 小时以上，手续费 10%' };
+  return { rate: 0.20, label: '距开车不足 24 小时，手续费 20%' };
+}
+function RefundModal() {
+  const o = state.orders.find(x => x.id === state.modalOrder);
+  const tier = refundTier(o);
+  const fee = Math.round(o.amount * tier.rate * 100) / 100;
+  const back = Math.round((o.amount - fee) * 100) / 100;
+  const hours = Math.max(0, (o.departAt.getTime() - Date.now()) / 3600000);
+  return `<div class="mask" data-act="closeModal"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-h"><span>确认退票</span><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-b">
+      <div class="banner warn"><div>退票手续费按<b>开车时间</b>自动分档，退票成功后该座位区间立即释放，可能触发候补兑现。</div></div>
+      <dl class="dl">
+        <dt>车次 / 区间</dt><dd>${trainByNo(o.trainNo).no}　${stopName(trainByNo(o.trainNo), o.a)} → ${stopName(trainByNo(o.trainNo), o.b)}</dd>
+        <dt>座位</dt><dd>${seatText(o)}</dd>
+        <dt>开车时间</dt><dd>${fmtDT(o.departAt)}（距现在 ${Math.floor(hours)} 小时 ${Math.round((hours % 1) * 60)} 分）</dd>
+        <dt>命中规则</dt><dd><b>${tier.label}</b></dd>
+      </dl>
+      <div style="margin-top:16px;padding:14px;background:#FCFDFE;border:1px solid #E5E7EB;border-radius:6px">
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span class="t2">票价</span><span class="mono">${money(o.amount)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span class="t2">手续费（${Math.round(tier.rate * 100)}%）</span>
+          <span class="mono" style="color:#DC2626">−${money(fee)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0 2px;border-top:1px dashed #E5E7EB;margin-top:6px">
+          <b>实退金额</b><span class="mono" style="font-weight:700;color:#16A34A;font-size:17px">${money(back)}</span></div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-act="closeModal">再想想</button>
+      <button class="btn dangerfill" data-act="refundConfirm" data-id="${o.id}">确认退票</button>
+    </div>
+  </div></div>`;
+}
+
+/* 改签 */
+function RebookScreen() {
+  const o = state.orders.find(x => x.id === state.rebookOrder);
+  if (!o) return emptyBlock('没有可以改签的订单', '', '返回我的订单', 'goOrders');
+  const ot = trainByNo(o.trainNo);
+  const alts = state.trains.filter(t => t.status === '运营中' && t.no !== o.trainNo);
+  return `${bannerHtml()}
+  <div class="card">
+    <div class="card-h"><h2>改签：选择新车次</h2><button class="link" data-act="go" data-to="orders">← 返回我的订单</button></div>
+    <div class="card-b">
+      <div class="banner info"><div>原订单：<b>${ot.no}</b>　${stopName(ot, o.a)} → ${stopName(ot, o.b)}　${fmtDate(o.departAt)}　${o.cls}
+        　${seatText(o)}　实付 <b>${money(o.amount)}</b>。改签将重新占用新车次的座位区间，原区间立即释放。</div></div>
+      <table class="tb"><thead><tr>
+        <th>车次</th><th>出发 → 到达</th><th>历时</th><th>${o.cls} 票价</th><th>差价</th><th style="width:130px"></th>
+      </tr></thead><tbody>
+        ${alts.map(t => {
+          const p = priceOf(t, o.cls, o.a, o.b);
+          const diff = Math.round((p - o.amount) * 100) / 100;
+          return `<tr>
+            <td><span class="train-no">${t.no}</span></td>
+            <td><div class="timeline"><span class="arr">${t.stops[o.a].dep}</span>
+              <span class="dur">${durText(t)}</span><span class="arr">${t.stops[o.b].arr}</span></div>
+              <div class="t2" style="font-size:12px">${stopName(t, o.a)} → ${stopName(t, o.b)}</div></td>
+            <td class="t2">${durText(t)}</td>
+            <td class="num">${money(p)}</td>
+            <td>${diff > 0 ? `<span style="color:#DC2626;font-weight:600">需补 ${money(diff)}</span>`
+              : diff < 0 ? `<span style="color:#16A34A;font-weight:600">退 ${money(-diff)}</span>`
+                : '<span class="t2">无差价</span>'}</td>
+            <td><button class="btn primary sm" data-act="rebookPick" data-no="${t.no}" data-id="${o.id}">改签此车次</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>
+      <div class="t2" style="font-size:12px;margin-top:12px">
+        说明：真实实现中，改签需再进入选座页重新选座（原型简化为自动保留席别、重新分配座位）。</div>
+    </div>
+  </div>`;
+}
+function RebookModal() {
+  const o = state.orders.find(x => x.id === state.modalOrder);
+  const nt = trainByNo(state.modalTrain);
+  const newPrice = priceOf(nt, o.cls, o.a, o.b);
+  const diff = Math.round((newPrice - o.amount) * 100) / 100;
+  return `<div class="mask" data-act="closeModal"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-h"><span>确认改签</span><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-b">
+      <dl class="dl">
+        <dt>原车次</dt><dd>${trainByNo(o.trainNo).no}　${fmtDate(o.departAt)}　${money(o.amount)}</dd>
+        <dt>新车次</dt><dd><b>${nt.no}</b>　${stopName(nt, o.a)} → ${stopName(nt, o.b)}　${nt.stops[o.a].dep} 开</dd>
+        <dt>席别</dt><dd>${o.cls}（保留原席别）</dd>
+        <dt>新票价</dt><dd class="mono">${money(newPrice)}</dd>
+      </dl>
+      <div style="margin-top:14px;padding:12px 14px;border-radius:6px;background:${diff > 0 ? '#FDECEC' : diff < 0 ? '#E7F7ED' : '#F1F3F5'}">
+        ${diff > 0 ? `<b style="color:#DC2626">需补差价 ${money(diff)}</b>（模拟支付，改签成功后立即扣款）`
+          : diff < 0 ? `<b style="color:#16A34A">退还差价 ${money(-diff)}</b>（原路退回，模拟）`
+            : '<b>无差价，无需补款</b>'}
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-act="closeModal">取消</button>
+      <button class="btn primary" data-act="rebookConfirm" data-id="${o.id}" data-no="${nt.no}">确认改签</button>
+    </div>
+  </div></div>`;
+}
+
+/* ---------------- 候补 ---------------- */
+function WaitlistScreen() {
+  let body;
+  if (state.preview === 'loading') body = skeleton(3);
+  else if (state.preview === 'error') body = errBlock('候补服务响应异常（示例错误）。');
+  else if (state.preview === 'empty' || !state.wl.length) body = emptyBlock('暂无候补记录', '没票时先登记候补，有人退票系统会按顺序自动兑现。', '去查票');
+  else {
+    body = `<div class="table-wrap"><table class="tb"><thead><tr>
+      <th style="width:110px">候补单号</th><th>区间 / 席别</th><th style="width:110px">乘车日期</th>
+      <th style="width:130px">截止时间</th><th style="width:120px">状态</th><th style="width:100px">操作</th>
+    </tr></thead><tbody>
+      ${state.wl.map(w => `<tr>
+        <td class="mono" style="font-size:12px">${w.id}</td>
+        <td><div class="strong">${w.from} → ${w.to}</div><div class="t2" style="font-size:12px">${w.cls}${w.status === '排队中' ? '　当前排在第 ' + w.pos + ' 位' : ''}</div></td>
+        <td class="mono">${w.date}</td>
+        <td class="mono t2" style="font-size:12px">${w.deadline}</td>
+        <td>${statePill(w.status)}</td>
+        <td>${w.status === '排队中' ? `<button class="btn sm danger" data-act="wlCancel" data-id="${w.id}">取消</button>` : '<span class="t2" style="font-size:12px">—</span>'}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+  <div class="card">
+    ${cardH('登记候补', '<span class="sub">按登记顺序自动兑现</span>')}
+    <div class="card-b"><div class="row">
+      <div class="field"><label>出发站</label><select class="input" id="wFrom">${STATIONS.map(s => `<option ${s === '北京' ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label>到达站</label><select class="input" id="wTo">${STATIONS.map(s => `<option ${s === '上海' ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label>乘车日期</label><input class="input" type="date" id="wDate" value="${fmtDate(hoursLater(48))}" /></div>
+      <div class="field"><label>席别</label><select class="input" id="wCls">${['二等座', '一等座', '商务座'].map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>候补截止时间</label><input class="input" type="date" id="wDeadline" value="${fmtDate(hoursLater(30))}" /></div>
+      <button class="btn primary" data-act="wlSubmit">登记候补</button>
+    </div></div>
+  </div>
+  <div class="card">${cardH('我的候补', '', '排队中 → 已兑现 / 超时作废')}${body}</div>`;
+}
+
+/* ---------------- 常用乘车人 ---------------- */
+function PassengerScreen() {
+  let body;
+  if (state.preview === 'loading') body = skeleton(3);
+  else if (state.preview === 'error') body = errBlock('乘车人列表加载失败（示例错误）。');
+  else if (state.preview === 'empty' || !state.paxs.length) body = emptyBlock('还没有添加乘车人', '买票前需要先添加乘车人，证件号会脱敏保存与显示。', '新增乘车人', 'addPax');
+  else {
+    body = `<div class="table-wrap"><table class="tb"><thead><tr>
+      <th style="width:120px">姓名</th><th style="width:110px">证件类型</th><th>证件号（脱敏显示）</th>
+      <th style="width:150px">手机号</th><th style="width:150px">操作</th></tr></thead><tbody>
+      ${state.paxs.map(p => `<tr>
+        <td class="strong">${esc(p.name)}${p.self ? ' <span class="pill b" style="height:20px">本人</span>' : ''}</td>
+        <td class="t2">${p.type}</td>
+        <td class="mono">${maskId(p.idno)}</td>
+        <td class="mono">${maskPhone(p.phone)}</td>
+        <td><button class="link" data-act="editPax" data-id="${p.id}">编辑</button>
+          <button class="link danger" data-act="delPax" data-id="${p.id}">删除</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+  <div class="card">
+    ${cardH('常用乘车人', `<button class="btn primary sm" data-act="addPax">+ 新增乘车人</button>`,
+      '证件号在库中加密/脱敏保存，界面只显示前后各 4 位')}
+    ${body}
+  </div>`;
+}
+function PaxModal() {
+  const p = state.modalPax === 'new' ? {} : state.paxs.find(x => x.id === state.modalPax) || {};
+  return `<div class="mask" data-act="closeModal"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-h"><span>${p.id ? '编辑乘车人' : '新增乘车人'}</span><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-b">
+      <div class="field" style="margin-bottom:14px"><label>姓名</label>
+        <input class="input" id="pxName" value="${esc(p.name || '')}" placeholder="与证件一致的真实姓名" /></div>
+      <div class="field" style="margin-bottom:14px"><label>证件类型</label>
+        <select class="input" id="pxType">${['居民身份证', '护照', '港澳居民来往内地通行证'].map(t =>
+          `<option ${p.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field" style="margin-bottom:14px"><label>证件号</label>
+        <input class="input" id="pxId" value="${esc(p.idno || '')}" placeholder="18 位身份证号" maxlength="18" />
+        <span class="err-tip" style="color:#6B7280">演示环境请勿填写真实身份证号</span></div>
+      <div class="field"><label>手机号</label>
+        <input class="input" id="pxPhone" value="${esc(p.phone || '')}" placeholder="11 位手机号" maxlength="11" /></div>
+      <div id="pxErr"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-act="closeModal">取消</button>
+      <button class="btn primary" data-act="savePax" data-id="${p.id || ''}">保存</button>
+    </div>
+  </div></div>`;
+}
+
+/* ---------------- 管理端：车次管理 ---------------- */
+function AdminTrainsScreen() {
+  let body;
+  if (state.preview === 'loading') body = skeleton(3);
+  else if (state.preview === 'error') body = errBlock('车次服务异常（示例错误）。');
+  else if (state.preview === 'empty') body = emptyBlock('还没有车次', '新增车次后可录入经停站与区间票价。', '新增车次', 'newTrain');
+  else {
+    body = `<div class="table-wrap"><table class="tb"><thead><tr>
+      <th style="width:110px">车次号</th><th>始发 → 终到</th><th style="width:110px">经停站</th>
+      <th style="width:140px">席别</th><th style="width:110px">状态</th><th style="width:200px">操作</th></tr></thead><tbody>
+      ${state.trains.map(t => `<tr>
+        <td><span class="train-no">${t.no}</span></td>
+        <td><div class="strong">${t.stops[0].name} → ${t.stops[t.stops.length - 1].name}</div>
+          <div class="t2" style="font-size:12px">${t.stops[0].dep} 开 · ${durText(t)}</div></td>
+        <td>${t.stops.length} 站</td>
+        <td class="t2" style="font-size:12px">二等 / 一等 / 商务</td>
+        <td>${statePill(t.status)}</td>
+        <td><button class="link" data-act="trainAdminDetail" data-no="${t.no}">查看 / 编辑</button>
+          ${t.status === '运营中' ? `<button class="link danger" data-act="stopTrain" data-no="${t.no}">停运</button>`
+            : `<button class="link" data-act="resumeTrain" data-no="${t.no}">恢复运营</button>`}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+  <div class="card">
+    ${cardH('车次管理', `<div><button class="btn sm" data-act="newTrain">新增车次</button>
+      <button class="btn primary sm" data-act="newTrain">＋ 新增车次</button></div>`,
+      '车次停运后在乘客端查票列表中不再出现，已售票不受影响')}
+    ${body}
+  </div>`;
+}
+function AdminTrainScreen() {
+  const isNew = state.adminNewTrain;
+  const t = isNew ? null : trainByNo(state.adminTrainNo);
+  const stops = t ? t.stops : [{ name: '', arr: '', dep: '' }, { name: '', arr: '', dep: '' }];
+  return `${bannerHtml()}
+  <div class="card">
+    <div class="card-h"><h2>${isNew ? '新增车次' : '车次详情：' + (t ? t.no : '')}</h2>
+      <button class="link" data-act="go" data-to="admin-trains">← 返回车次列表</button></div>
+    <div class="card-b">
+      <div class="row" style="margin-bottom:20px">
+        <div class="field"><label>车次号</label><input class="input" value="${t ? t.no : ''}" placeholder="如 G1" /></div>
+        <div class="field"><label>始发站</label><input class="input" value="${t ? t.stops[0].name : ''}" /></div>
+        <div class="field"><label>终到站</label><input class="input" value="${t ? t.stops[t.stops.length - 1].name : ''}" /></div>
+        <div class="field"><label>状态</label><input class="input" value="${t ? t.status : '运营中'}" disabled style="background:#F7F9FC" /></div>
+      </div>
+      <div class="sect-title">经停站与时刻</div>
+      <table class="tb"><thead><tr><th>站序</th><th>站名</th><th>到达时刻</th><th>出发时刻</th><th>停留</th></tr></thead><tbody>
+        ${stops.map((s, i) => `<tr><td>${i}</td><td>${s.name || '（待填写）'}</td>
+          <td class="t2 mono">${s.arr || '—'}</td><td class="t2 mono">${s.dep || '—'}</td>
+          <td class="t2">${s.arr && s.dep ? Math.max(0, (+s.dep.split(':')[0] * 60 + +s.dep.split(':')[1]) - (+s.arr.split(':')[0] * 60 + +s.arr.split(':')[1])) + ' 分钟' : '—'}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="sect-title">区间票价表（每段相邻站之间的单价，票价按区间累加）</div>
+      <div class="table-wrap"><table class="tb"><thead><tr><th>席别</th>
+        ${stops.slice(0, -1).map((s, i) => `<th>${(s.name || '站' + i)} → ${(stops[i + 1].name || '站' + (i + 1))}</th>`).join('')}
+        </tr></thead><tbody>
+        ${['二等座', '一等座', '商务座'].map(c => `<tr><td class="strong">${c}</td>
+          ${(t ? t.price[c] : [0, 0]).map(p => `<td><input class="input sm" style="width:100px" value="${p.toFixed(1)}" /></td>`).join('')}
+        </tr>`).join('')}
+      </tbody></table></div>
+      <div style="margin-top:22px;display:flex;gap:10px">
+        <button class="btn primary" data-act="saveTrain">${isNew ? '保存新车次' : '保存车次'}</button>
+        ${t ? `<button class="btn" data-act="go" data-to="admin-seats">查看座位区间占用</button>` : ''}
+        ${t && t.status === '运营中' ? `<button class="btn danger" data-act="stopTrain" data-no="${t.no}">停运该车次</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 管理端：订单管理 ---------------- */
+function AdminOrdersScreen() {
+  const list = state.orders;
+  let body;
+  if (state.preview === 'loading') body = skeleton(5);
+  else if (state.preview === 'error') body = errBlock('订单服务异常（示例错误）。');
+  else if (!list.length) body = emptyBlock('没有订单数据', '', '');
+  else {
+    body = `<div class="table-wrap"><table class="tb"><thead><tr>
+      <th style="width:170px">订单号</th><th style="width:90px">用户</th><th>车次 / 区间</th>
+      <th style="width:120px">座位</th><th style="width:100px">金额</th><th style="width:90px">状态</th>
+      <th style="width:150px">下单时间</th><th style="width:80px">操作</th></tr></thead><tbody>
+      ${list.map(o => {
+        const t = trainByNo(o.trainNo);
+        return `<tr>
+          <td class="mono" style="font-size:12px">${o.id}</td>
+          <td>${esc(o.pax[0])}</td>
+          <td><div class="strong">${t.no}　${stopName(t, o.a)} → ${stopName(t, o.b)}</div>
+            <div class="t2" style="font-size:12px">${fmtDate(o.departAt)} ${o.cls}</div></td>
+          <td class="mono">${seatText(o)}</td>
+          <td class="num">${money(o.amount)}</td>
+          <td>${statePill(o.status)}</td>
+          <td class="mono t2" style="font-size:12px">${fmtDT(o.createdAt)}</td>
+          <td><button class="link" data-act="orderDetail" data-id="${o.id}">详情</button></td>
+        </tr>`;
+      }).join('')}
+    </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+  <div class="card">
+    <div class="card-b"><div class="row">
+      <div class="field"><label>订单号 / 用户</label><input class="input sm" placeholder="输入订单号或用户名" /></div>
+      <div class="field"><label>状态</label><select class="input sm">${['全部', ...ORDER_TABS.slice(1)].map(s => `<option>${s}</option>`).join('')}</select></div>
+      <div class="field"><label>下单日期</label><input class="input sm" type="date" /></div>
+      <button class="btn primary" data-act="preview:ok">查询</button>
+      <div class="spacer"></div><div class="t2" style="font-size:12px">共 ${list.length} 条</div>
+    </div></div>
+  </div>
+  <div class="card">${cardH('全部订单', '', '管理员只读查看，不做退款等资金操作')}${body}</div>`;
+}
+
+/* ---------------- 管理端：座位区间占用 ---------------- */
+function AdminSeatsScreen() {
+  const sel = state.adminSeatSel;
+  const t = trainByNo(sel.train);
+  const seats = seatList(sel.cls);
+  const segs = t.stops.slice(0, -1).map((s, i) => ({ i, from: s.name, to: t.stops[i + 1].name }));
+
+  let body;
+  if (state.preview === 'loading') body = skeleton(4);
+  else if (state.preview === 'error') body = errBlock('区间占用查询失败（示例错误）。');
+  else {
+    body = `<div class="table-wrap"><table class="tb seg-tb"><thead><tr>
+      <th style="width:110px">座位号</th>
+      ${segs.map(s => `<th style="width:180px">${s.from} → ${s.to}</th>`).join('')}
+      <th style="width:110px">状态</th></tr></thead><tbody>
+      ${seats.map(seat => {
+        const rs = recsOf(sel.train, sel.cls, seat);
+        const used = rs.filter(r => r.status === '已支付' || r.status === '待支付').length;
+        return `<tr>
+          <td class="mono strong">${seatCar(sel.cls)}${seat}</td>
+          ${segs.map(sg => {
+            const covering = rs.filter(x => x.s <= sg.i && x.e >= sg.i + 1);
+            if (!covering.length) return '<td><span class="seg-none">—</span></td>';
+            const r = covering[0];
+            const span = r.e - r.s;
+            const dead = r.status === '已退票' || r.status === '已取消';
+            if (r.s !== sg.i)
+              return `<td><span class="seg-none" title="该记录起始于 ${stopName(t, r.s)}">↳ 同上（跨段占用）</span></td>`;
+            return `<td><div class="seg-cell"><b class="${dead ? 'dead' : ''}">${r.by} · #${r.order}${
+              span > 1 ? ` <span class="tag-cross">跨 ${span} 段</span>` : ''}</b>
+              <span>${stopName(t, r.s)} → ${stopName(t, r.e)}　${r.status}</span></div></td>`;
+          }).join('')}
+          <td>${used ? `<span class="pill g" style="height:20px"><i></i>有占用</span>` : `<span class="pill n" style="height:20px"><i></i>全空</span>`}</td>
+        </tr>`;
+      }).join('')}
+    </tbody></table></div>`;
+  }
+  return `${bannerHtml()}
+  <div class="card">
+    ${cardH('座位区间占用查看', `<span class="sub">这是"同一座位不同区间重复卖"的直接证据</span>`)}
+    <div class="card-b">
+      <div class="row" style="margin-bottom:16px">
+        <div class="field"><label>车次</label>
+          <select class="input" id="asTrain">${state.trains.filter(x => x.status === '运营中').map(x => `<option ${x.no === sel.train ? 'selected' : ''}>${x.no}</option>`).join('')}</select></div>
+        <div class="field"><label>乘车日期</label><input class="input" type="date" id="asDate" value="${sel.date}" /></div>
+        <div class="field"><label>席别</label>
+          <select class="input" id="asCls">${['二等座', '一等座', '商务座'].map(c => `<option ${c === sel.cls ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        <button class="btn primary" data-act="seatsQuery">查询</button>
+        <div class="spacer"></div>
+        <div class="t2" style="font-size:12px">
+          <span style="color:#16A34A">● 可售</span>　<span style="color:#9AA3AF">● 已退/已取消（区间已释放）</span>　<span style="color:#C3C9D2">— 无人占用</span></div>
+      </div>
+      ${body}
+      <div class="banner info" style="margin:16px 0 0">
+        <div><b>怎么读这张表：</b>一行是一个座位，一列是一段相邻区间。G1 的 3车05A 第 1 段（北京→济南）被张*买了、
+          第 2 段（济南→南京）被李*买了、第 3 段（南京→上海）被王*买了——首尾相接不算冲突，同一把椅子卖给了 3 个人。
+          而"北京→南京"这种跨段需求会同时占用第 1、2 段，与上面两条都冲突。</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 管理端：运营看板 ---------------- */
+const HEAT = [
+  [86, 92, 78, 95, 99, 64, 71],
+  [74, 88, 91, 82, 96, 58, 66],
+  [52, 67, 73, 69, 81, 44, 51]
+];
+function AdminDashboardScreen() {
+  const trains = ['G1', 'G9', 'D3'];
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(new Date(NOW.getTime() + i * 86400000));
+  const total = state.orders.filter(o => o.status === '已支付' || o.status === '已乘车')
+    .reduce((s, o) => s + o.amount, 0) + 18620.5;
+  const kpis = [
+    ['今日销售额', money(total), '较昨日 +12.4%'],
+    ['今日订单数', state.orders.length + 36 + ' 笔', '已支付 ' + (state.orders.filter(o => o.status === '已支付').length + 28) + ' 笔'],
+    ['今日平均上座率', '81.6%', 'G1 最高 92%'],
+    ['候补兑现率', '68.2%', '超时作废 6 单']
+  ];
+  const top = [['北京 → 上海', 428, 100], ['上海 → 北京', 356, 83], ['北京 → 南京', 241, 56], ['济南 → 南京', 178, 42], ['南京 → 上海', 132, 31]];
+  const max = top[0][1];
+  return `
+  <div class="kpis">
+    ${kpis.map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div>
+      <div class="v">${v}</div><div class="t2" style="font-size:12px;margin-top:6px">${s}</div></div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:16px">
+    ${cardH('上座率热力图（车次 × 日期）', `<div class="t2" style="font-size:12px">颜色越深，上座率越高</div>`,
+      '统计口径：已支付 + 已乘车订单占该车次可售座位区间的比例')}
+    <div class="card-b">
+      <div class="heat" style="grid-template-columns:70px repeat(7,1fr)">
+        <div class="hr"></div>
+        ${days.map(d => `<div class="hh">${fmtMD(d)}</div>`).join('')}
+        ${trains.map((tr, ri) => `<div class="hr">${tr}</div>` + HEAT[ri].map(v => {
+          const alpha = 0.12 + (v / 100) * 0.85;
+          return `<div class="hc" style="background:rgba(22,104,220,${alpha});color:${v > 70 ? '#fff' : '#1F2937'}">${v}%</div>`;
+        }).join('')).join('')}
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+    <div class="card">${cardH('热门线路 Top 5', '<span class="sub">按售票张数</span>')}
+      <div class="card-b"><div class="bars">
+        ${top.map(([n, v]) => `<div class="bar-row"><span>${n}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / max * 100).toFixed(0)}%"></div></div>
+          <span class="bar-val">${v} 张</span></div>`).join('')}
+      </div></div>
+    </div>
+    <div class="card">${cardH('今日订单明细', '<span class="sub">看板可下钻到订单</span>')}
+      <div class="table-wrap"><table class="tb"><thead><tr><th>订单号</th><th>车次</th><th>金额</th><th>状态</th></tr></thead><tbody>
+        ${state.orders.slice(0, 5).map(o => `<tr><td class="mono" style="font-size:12px">${o.id}</td>
+          <td>${o.trainNo}</td><td class="num">${money(o.amount)}</td><td>${statePill(o.status)}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="banner info" style="margin-top:16px"><div>
+    看板是辅助统计页；系统主体仍是车次管理、订单管理、座位区间占用这些"列表 / 详情 / 操作"页面。</div></div>`;
+}
+
+/* ---------------- 403 ---------------- */
+function ForbiddenScreen() {
+  return `<div class="card"><div class="empty" style="padding:80px 20px">
+    <div class="ico" style="background:#FDECEC;color:#DC2626">403</div>
+    <h3>没有访问权限</h3>
+    <p>当前账号角色为「乘客」，不能访问管理端页面。</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn primary" data-act="go" data-to="search">返回查票页</button>
+      <button class="btn" data-act="logout">切换账号</button>
+    </div>
+  </div></div>`;
+}
+
+/* ---------------- 演示控制台 ---------------- */
+function DemoPanel() {
+  return `<div class="demo">
+    ${state.demoOpen ? `<div class="demo-body">
+      <div class="demo-t">原型演示开关 · 正式系统不显示</div>
+      <div class="demo-grp"><b>① 登录角色</b>
+        <button data-act="loginAs" data-v="passenger">乘客 · 张晓</button>
+        <button data-act="loginAs" data-v="admin">管理员 · 王管理</button>
+      </div>
+      <div class="demo-grp"><b>② 列表状态（查票 / 订单 / 候补 / 管理端）</b>
+        <button data-act="preview:loading">加载中（骨架屏）</button>
+        <button data-act="preview:empty">空数据</button>
+        <button data-act="preview:error">错误</button>
+        <button data-act="preview:ok">恢复正常</button>
+      </div>
+      <div class="demo-grp"><b>③ 业务场景</b>
+        <button data-act="conflict">模拟抢座冲突（在选座页点提交时触发）</button>
+        <button data-act="fulfill">模拟有人退票 → 候补兑现</button>
+        <button data-act="reset">重置全部演示数据</button>
+      </div>
+      <div class="demo-note">提示：进入"选座购票"页后再点"模拟抢座冲突"，然后点「提交订单」，可以看到红色冲突提示与座位图自动刷新。</div>
+    </div>` : ''}
+    <button class="demo-tab" data-act="toggleDemo">${state.demoOpen ? '收起控制台 ✕' : '演示控制台'}</button>
+  </div>`;
+}
+
+/* ---------------- 渲染 ---------------- */
+const SCREENS = {
+  login: LoginScreen, search: SearchScreen, confirm: ConfirmScreen, pay: PayScreen,
+  orders: OrdersScreen, waitlist: WaitlistScreen, passengers: PassengerScreen,
+  'admin-trains': AdminTrainsScreen, 'admin-train': AdminTrainScreen,
+  'admin-orders': AdminOrdersScreen, 'admin-seats': AdminSeatsScreen,
+  'admin-dashboard': AdminDashboardScreen, forbidden: ForbiddenScreen,
+  rebook: RebookScreen
+};
+let payTimer = null;
+function render() {
+  if (payTimer) { clearInterval(payTimer); payTimer = null; }
+  const app = $('#app');
+  const screen = SCREENS[state.screen] || SearchScreen;
+  app.innerHTML = (state.role ? Topbar() : '') +
+    `<main class="container">${screen()}</main>` +
+    (state.role ? DemoPanel() : '') +
+    `<div class="watermark">界面数据均为课程演示数据</div>`;
+  $('#modal-root').innerHTML = state.modal === 'refund' ? RefundModal()
+    : state.modal === 'rebook' ? RebookModal()
+      : state.modal === 'pax' ? PaxModal() : '';
+  $('#drawer-root').innerHTML = state.drawer === 'train' ? TrainDrawer()
+    : state.drawer === 'order' ? OrderDrawer() : '';
+  if (state.screen === 'pay' && state.payOrder) {
+    tickPay();
+    payTimer = setInterval(tickPay, 1000);
+  }
+}
+function tickPay() {
+  const el = $('#cd');
+  if (!el || !state.payOrder) return;
+  const ms = state.payOrder.expireAt - Date.now();
+  el.textContent = mmss(ms);
+  el.className = 'cd ' + (ms < 60000 ? 'danger' : ms < 300000 ? 'warn' : '');
+  if (ms <= 0) {
+    el.textContent = '00:00';
+    if (payTimer) { clearInterval(payTimer); payTimer = null; }
+  }
+}
+
+/* ---------------- Toast ---------------- */
+function toast(msg, type) {
+  const d = document.createElement('div');
+  d.className = 'toast ' + (type || '');
+  d.textContent = msg;
+  $('#toast-wrap').appendChild(d);
+  setTimeout(() => { d.style.transition = 'opacity .3s'; d.style.opacity = '0'; }, 2600);
+  setTimeout(() => d.remove(), 3000);
+}
+
+/* ---------------- 交互分发 ---------------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v, id = el.dataset.id, no = el.dataset.no;
+
+  switch (act) {
+    case 'toggleDemo': state.demoOpen = !state.demoOpen; render(); break;
+    case 'preview:loading': case 'preview:empty': case 'preview:error': case 'preview:ok': {
+      const k = act.split(':')[1];
+      state.preview = k; render();
+      if (k === 'loading') setTimeout(() => { if (state.preview === 'loading') { state.preview = 'ok'; render(); } }, 1600);
+      break;
+    }
+    case 'loginTab': state.loginTab = v; render(); break;
+    case 'login': doLogin(false); break;
+    case 'register': doLogin(true); break;
+    case 'loginAs': quickLogin(v); break;
+    case 'logout': init(); render(); break;
+    case 'go': goTo(el.dataset.to); break;
+    case 'goOrders': state.screen = 'orders'; render(); break;
+    case 'goWaitlist': state.screen = 'waitlist'; render(); break;
+    case 'closeBanner': state.banner = null; render(); break;
+    case 'query': {
+      const f = $('#qFrom').value, t = $('#qTo').value, d = $('#qDate').value;
+      if (!f || !t) { toast('请选择出发站和到达站', 'err'); return; }
+      if (f === t) { toast('出发站和到达站不能相同', 'err'); return; }
+      if (STATIONS.indexOf(f) >= STATIONS.indexOf(t)) { toast('暂时只支持"北京→济南→南京→上海"方向的查询（演示数据）', 'warn'); return; }
+      state.q = { from: f, to: t, date: d }; state.preview = 'ok';
+      state.book.a = STATIONS.indexOf(f); state.book.b = STATIONS.indexOf(t);
+      state.lastOrderId = null;
+      render(); toast('已按 ' + d + ' 查询 ' + f + ' → ' + t);
+      break;
+    }
+    case 'trainDetail': state.drawer = 'train'; state.drawerTrain = no; render(); break;
+    case 'book': {
+      state.book = { trainNo: no, cls: '二等座', seats: [], pax: ['p1'],
+        a: STATIONS.indexOf(state.q.from), b: STATIONS.indexOf(state.q.to) };
+      state.screen = 'confirm'; state.banner = null; state.drawer = null; render();
+      break;
+    }
+    case 'pickCls': state.book.cls = el.dataset.cls; state.book.seats = []; render(); break;
+    case 'pickSeat': {
+      const s = el.dataset.seat, arr = state.book.seats, need = Math.max(state.book.pax.length, 1);
+      if (arr.includes(s)) state.book.seats = arr.filter(x => x !== s);
+      else if (arr.length >= need) { toast('每位乘车人一个座位，已选满 ' + need + ' 个；要先取消一个再选', 'warn'); return; }
+      else state.book.seats = arr.concat([s]);
+      render(); break;
+    }
+    case 'submitOrder': submitOrder(); break;
+    case 'pay': doPay(); break;
+    case 'abandon': {
+      if (!state.payOrder) return;
+      cancelOrder(state.payOrder.id);
+      state.screen = 'orders'; toast('已放弃支付，订单已取消，座位区间已释放', 'warn'); render(); break;
+    }
+    case 'filterStatus': state.oFilter = v; render(); break;
+    case 'queryOrders': state.oFrom = $('#oFrom').value; state.oTo = $('#oTo').value; render(); break;
+    case 'clearFilter': state.oFilter = '全部'; state.oFrom = ''; state.oTo = ''; render(); break;
+    case 'orderDetail': state.drawer = 'order'; state.drawerOrder = id; render(); break;
+    case 'payOrder': {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      state.payOrder = o; state.screen = 'pay'; state.drawer = null; state.banner = null; render(); break;
+    }
+    case 'cancelOrder': {
+      cancelOrder(id);
+      toast('订单已取消，座位区间已释放', 'ok'); render(); break;
+    }
+    case 'refundAsk': state.modal = 'refund'; state.modalOrder = id; render(); break;
+    case 'refundConfirm': {
+      const o = state.orders.find(x => x.id === id);
+      const tier = refundTier(o);
+      o.refundFee = Math.round(o.amount * tier.rate * 100) / 100;
+      o.status = '已退票';
+      // 释放区间：把这些座位的对应占用记录标记为已退票
+      (o.seats || [o.seat]).forEach(s => {
+        const rs = OCC[o.trainNo + '|' + o.cls] && OCC[o.trainNo + '|' + o.cls][s];
+        if (rs) rs.forEach(r => { if (r.s === o.a && r.e === o.b) r.status = '已退票'; });
+      });
+      state.modal = null; state.drawer = null;
+      state.banner = { type: 'ok', text: `退票成功，实退 ${money(o.amount - o.refundFee)}（已扣手续费 ${money(o.refundFee)}，${tier.label}）。该座位 ${stopName(trainByNo(o.trainNo), o.a)} → ${stopName(trainByNo(o.trainNo), o.b)} 区间已释放，可再售出。` };
+      render(); toast('退票成功，区间已释放', 'ok'); break;
+    }
+    case 'rebookAsk': state.rebookOrder = id; state.screen = 'rebook'; state.drawer = null; render(); break;
+    case 'rebookPick': state.modal = 'rebook'; state.modalOrder = id; state.modalTrain = no; render(); break;
+    case 'rebookConfirm': {
+      const o = state.orders.find(x => x.id === id);
+      const nt = trainByNo(no);
+      const newPrice = priceOf(nt, o.cls, o.a, o.b);
+      const diff = Math.round((newPrice - o.amount) * 100) / 100;
+      o.trainNo = nt.no; o.amount = newPrice; o.departAt = new Date(NOW.getTime() + 24 * 3600000);
+      state.modal = null;
+      state.banner = { type: 'ok', text: `改签成功：新 ${nt.no}，${diff > 0 ? '补差价 ' + money(diff) : diff < 0 ? '退还差价 ' + money(-diff) : '无差价'}（模拟支付）。原车次座位区间已释放，新车次将重新分配区间。` };
+      state.screen = 'orders'; render(); toast('改签成功', 'ok'); break;
+    }
+    case 'wlSubmit': submitWaitlist(); break;
+    case 'wlCancel': {
+      const w = state.wl.find(x => x.id === id);
+      if (w) w.status = '已作废';
+      render(); toast('已取消候补', 'warn'); break;
+    }
+    case 'addPax': state.modal = 'pax'; state.modalPax = 'new'; render(); break;
+    case 'editPax': state.modal = 'pax'; state.modalPax = id; render(); break;
+    case 'savePax': savePax(el.dataset.id); break;
+    case 'delPax': {
+      const p = state.paxs.find(x => x.id === id);
+      if (!p) return;
+      if (p.self) { toast('本人乘车人信息不能删除', 'err'); return; }
+      state.paxs = state.paxs.filter(x => x.id !== id);
+      state.book.pax = state.book.pax.filter(x => x !== id);
+      render(); toast('已删除乘车人 ' + p.name, 'ok'); break;
+    }
+    case 'newTrain': state.adminNewTrain = true; state.screen = 'admin-train'; render(); break;
+    case 'trainAdminDetail': state.adminNewTrain = false; state.adminTrainNo = no; state.screen = 'admin-train'; render(); break;
+    case 'saveTrain': {
+      state.adminNewTrain = false;
+      toast('车次已保存（原型仅演示交互，不写库）', 'ok');
+      state.screen = 'admin-trains'; render(); break;
+    }
+    case 'stopTrain': {
+      const t = trainByNo(no);
+      if (!t) return;
+      t.status = '已停运';
+      state.banner = { type: 'warn', text: `车次 ${t.no} 已停运。乘客端查票列表将不再显示该车次；已售出的车票仍然有效，管理员可在订单管理中查看到。` };
+      render(); toast('车次 ' + t.no + ' 已停运', 'warn'); break;
+    }
+    case 'resumeTrain': {
+      const t = trainByNo(no);
+      if (t) t.status = '运营中';
+      render(); toast('车次已恢复运营', 'ok'); break;
+    }
+    case 'seatsQuery':
+      state.adminSeatSel = { train: $('#asTrain').value, date: $('#asDate').value, cls: $('#asCls').value };
+      render(); toast('已刷新区间占用'); break;
+    case 'conflict':
+      state.conflict = true;
+      toast('已开启：下次点"提交订单"时会模拟座位被他人抢走', 'warn');
+      break;
+    case 'fulfill': {
+      const w = state.wl.find(x => x.status === '排队中');
+      if (!w) { toast('当前没有排队中的候补', 'warn'); return; }
+      w.status = '已兑现';
+      const t = state.trains.find(x => x.status === '运营中');
+      const a = STATIONS.indexOf(w.from), b = STATIONS.indexOf(w.to);
+      const o = {
+        id: 'HT' + fmtDate(NOW).replace(/-/g, '') + '99' + Math.floor(Math.random() * 90 + 10),
+        trainNo: t.no, cls: w.cls, seat: '09D', a, b, status: '待支付',
+        departAt: hoursLater(48), createdAt: new Date(), amount: priceOf(t, w.cls, a, b),
+        pax: ['张晓'], seats: ['09D'], seat: '09D'
+      };
+      o.expireAt = o.createdAt.getTime() + 30 * 60000;
+      state.orders.unshift(o);
+      state.banner = { type: 'ok', text: `候补已兑现：${w.from} → ${w.to} 的 ${w.cls} 已配到车位 ${seatText(o)}，系统已自动生成待支付订单 ${o.id}，请在 30 分钟内完成支付。` };
+      render(); toast('候补兑现成功，已生成待支付订单', 'ok'); break;
+    }
+    case 'reset': init(); render(); toast('演示数据已重置', 'ok'); break;
+    case 'closeModal': if (e.target !== el) break; state.modal = null; render(); break;
+    case 'closeDrawer': if (e.target !== el) break; state.drawer = null; render(); break;
+  }
+}, true);
+
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.dataset.act === 'pickPax') {
+    const id = el.dataset.id;
+    if (el.checked) { if (!state.book.pax.includes(id)) state.book.pax.push(id); }
+    else state.book.pax = state.book.pax.filter(x => x !== id);
+    if (state.book.seats.length > state.book.pax.length) state.book.seats = state.book.seats.slice(0, state.book.pax.length);
+    render();
+  }
+});
+
+/* ---------------- 业务动作实现 ---------------- */
+function goTo(to) {
+  if (!state.role) { state.screen = 'login'; render(); return; }
+  if (to && to.startsWith('admin-') && state.role !== 'admin') { state.screen = 'forbidden'; state.banner = null; render(); return; }
+  if (to && !to.startsWith('admin-') && state.role === 'admin' && ['search', 'orders', 'waitlist', 'passengers'].includes(to)) {
+    state.screen = 'forbidden'; render(); return;
+  }
+  state.screen = to; state.banner = null; state.drawer = null; render();
+}
+function doLogin(isReg) {
+  const acc = ($('#acc') || {}).value || '', pwd = ($('#pwd') || {}).value || '';
+  const pwd2 = $('#pwd2') ? $('#pwd2').value : null;
+  const errBox = $('#loginErr');
+  const showErr = m => { errBox.innerHTML = `<div class="banner err"><div>${m}</div></div>`; };
+  if (!acc || !pwd) return showErr('账号和密码不能为空。');
+  if (pwd.length < 6) return showErr('密码至少 6 位。');
+  if (isReg && pwd !== pwd2) return showErr('两次输入的密码不一致。');
+  const isAdmin = /admin/i.test(acc);
+  state.role = isAdmin ? 'admin' : 'passenger';
+  state.user = isAdmin ? '王管理' : '张晓';
+  state.screen = isAdmin ? 'admin-trains' : 'search';
+  state.preview = 'ok';
+  state.banner = isReg ? { type: 'ok', text: '注册成功，已自动登录（原型不写入数据库）。' } : null;
+  render();
+  toast(isReg ? '注册成功，欢迎使用' : '登录成功，欢迎 ' + state.user, 'ok');
+}
+function quickLogin(kind) {
+  state.role = kind === 'admin' ? 'admin' : 'passenger';
+  state.user = kind === 'admin' ? '王管理' : '张晓';
+  state.screen = kind === 'admin' ? 'admin-trains' : 'search';
+  state.preview = 'ok';
+  state.banner = null; state.modal = null; state.drawer = null;
+  render(); toast('已切换为' + (kind === 'admin' ? '管理员' : '乘客') + '视角', 'ok');
+}
+function submitOrder() {
+  const b = state.book;
+  if (!b.seats.length) return toast('请先选一个座位', 'err');
+  if (!b.pax.length) return toast('请至少勾选一位乘车人', 'err');
+  if (b.seats.length !== b.pax.length) return toast(`请为每位乘车人各选一个座位（已选 ${b.seats.length}/${b.pax.length}）`, 'err');
+  const agree = $('#agree');
+  if (agree && !agree.checked) return toast('请先勾选同意《购票须知》', 'err');
+  const t = trainByNo(b.trainNo);
+
+  state.paying = true; render();
+
+  setTimeout(() => {
+    // 并发冲突演示：提交瞬间该座位区间被他人抢走
+    if (state.conflict) {
+      state.conflict = false;
+      const taken = b.seats[0];
+      (OCC[t.no + '|' + b.cls] = OCC[t.no + '|' + b.cls] || {})[taken] =
+        (OCC[t.no + '|' + b.cls][taken] || []).concat([{ s: b.a, e: b.b, by: '他*', order: '9001', status: '已支付' }]);
+      b.seats = []; state.paying = false;
+      state.banner = {
+        type: 'error',
+        text: `座位 ${fullSeat(b.cls, taken)} 的 ${stopName(t, b.a)} → ${stopName(t, b.b)} 这段区间刚被其他乘客抢先下单（订单 #9001），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。`
+      };
+      render();
+      toast('抢座失败：该区间已被占用，请重新选座', 'err');
+      return;
+    }
+    const order = {
+      id: 'HT' + fmtDate(NOW).replace(/-/g, '') + pad(state.orders.length + 11) + '23',
+      trainNo: t.no, cls: b.cls, seat: b.seats[0], seats: [...b.seats], a: b.a, b: b.b, status: '待支付',
+      departAt: hoursLater(24), createdAt: new Date(),
+      amount: priceOf(t, b.cls, b.a, b.b) * b.pax.length,
+      pax: state.paxs.filter(p => b.pax.includes(p.id)).map(p => p.name)
+    };
+    order.expireAt = order.createdAt.getTime() + 30 * 60000;
+    state.orders.unshift(order);
+    order.seats.forEach(s => {
+      (OCC[t.no + '|' + b.cls] = OCC[t.no + '|' + b.cls] || {})[s] =
+        (OCC[t.no + '|' + b.cls][s] || []).concat([{ s: b.a, e: b.b, by: order.pax[0][0] + '*', order: order.id.slice(-4), status: '待支付' }]);
+    });
+    b.seats = [];
+    state.paying = false;
+    state.payOrder = order;
+    state.screen = 'pay';
+    state.banner = null;
+    state.lastOrderId = order.id;
+    render();
+    toast('订单已提交，请在 30 分钟内完成支付', 'ok');
+  }, 700);
+}
+function doPay() {
+  const o = state.payOrder;
+  if (!o) return;
+  state.paying = true; render();
+  setTimeout(() => {
+    o.status = '已支付';
+    (o.seats || [o.seat]).forEach(s => {
+      const rs = OCC[o.trainNo + '|' + o.cls] && OCC[o.trainNo + '|' + o.cls][s];
+      if (rs) rs.forEach(r => { if (r.s === o.a && r.e === o.b) r.status = '已支付'; });
+    });
+    state.paying = false;
+    state.screen = 'orders'; state.payOrder = null;
+    state.banner = { type: 'ok', text: `支付成功，已出票。订单 ${o.id}：${seatText(o)}，${stopName(trainByNo(o.trainNo), o.a)} → ${stopName(trainByNo(o.trainNo), o.b)}。电子客票信息在订单详情中查看。` };
+    render();
+    toast('支付成功，出票完成', 'ok');
+  }, 900);
+}
+function cancelOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = '已取消';
+  (o.seats || [o.seat]).forEach(s => {
+    const rs = OCC[o.trainNo + '|' + o.cls] && OCC[o.trainNo + '|' + o.cls][s];
+    if (rs) rs.forEach(r => { if (r.s === o.a && r.e === o.b && r.status === '待支付') r.status = '已取消'; });
+  });
+  if (state.payOrder && state.payOrder.id === id) state.payOrder = null;
+  state.modal = null; state.drawer = null;
+}
+function submitWaitlist() {
+  const from = $('#wFrom').value, to = $('#wTo').value;
+  const date = $('#wDate').value, cls = $('#wCls').value, dl = $('#wDeadline').value;
+  if (STATIONS.indexOf(from) >= STATIONS.indexOf(to)) { toast('出发站必须在到达站之前', 'err'); return; }
+  if (!date || !dl) { toast('请填写乘车日期和候补截止时间', 'err'); return; }
+  const pos = state.wl.filter(w => w.status === '排队中').length + 1;
+  state.wl.unshift({
+    id: 'HB' + pad(20 + state.wl.length + 1), from, to, date, cls,
+    deadline: dl + ' 23:59', created: fmtDT(new Date()), status: '排队中', pos
+  });
+  state.preview = 'ok';
+  render();
+  toast(`候补登记成功，当前排在第 ${pos} 位。有人退票将按顺序自动兑现。`, 'ok');
+}
+function savePax(id) {
+  const name = $('#pxName').value.trim(), idno = $('#pxId').value.trim(), phone = $('#pxPhone').value.trim(), type = $('#pxType').value;
+  const err = $('#pxErr');
+  const bad = m => { err.innerHTML = `<div class="err-tip" style="margin-top:12px">${m}</div>`; };
+  if (!name) return bad('请填写姓名。');
+  if (type === '居民身份证' && !/^\d{17}[\dXx]$/.test(idno)) return bad('居民身份证号应为 18 位（最后一位可为 X）。');
+  if (!/^1\d{10}$/.test(phone)) return bad('手机号应为 11 位数字。');
+  if (id) {
+    const p = state.paxs.find(x => x.id === id);
+    p.name = name; p.idno = idno; p.phone = phone; p.type = type;
+  } else {
+    state.paxs.push({ id: 'p' + Date.now(), name, idno, phone, type });
+  }
+  state.modal = null;
+  render();
+  toast('乘车人信息已保存。证件号在界面上以脱敏形式显示。', 'ok');
+}
+
+/* ---------------- 启动 ---------------- */
+init();
+render();
+</script>
+</body>
+</html>
