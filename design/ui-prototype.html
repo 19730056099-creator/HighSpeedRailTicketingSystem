@@ -748,9 +748,18 @@ function PayScreen() {
   const o = state.payOrder;
   if (!o) return emptyBlock('没有待支付的订单', '订单可能已经支付或超时取消。', '查看我的订单', 'goOrders');
   const t = trainByNo(o.trainNo);
+  const dead = o.status !== '待支付';
   return `<div class="card">
-    <div class="card-h"><h2>订单提交成功，请在 30 分钟内完成支付</h2>
-      <div>剩余时间 <span class="cd warn" id="cd">--:--</span></div></div>
+    <div class="card-h"><h2>${dead ? '订单已超时取消' : '订单提交成功，请在 30 分钟内完成支付'}</h2>
+      <div>${dead
+        ? '<span class="pill r"><i></i>已超时取消</span>'
+        : (o && o.expireAt
+          ? `剩余时间 <span class="cd warn" id="cd">--:--</span>`
+          : '')}</div></div>
+    ${dead ? `<div style="padding:16px 20px 0">
+      <div class="banner err" style="margin:0"><div>超过 30 分钟未支付，订单已自动取消。
+        座位 <b style="white-space:nowrap">${seatText(o)}</b>（${stopName(t, o.a)} → ${stopName(t, o.b)}）区间已释放，可被其他乘客购买。</div></div>
+    </div>` : ''}
     <div class="card-b">
       <div style="display:flex;gap:32px;align-items:flex-start">
         <div style="flex:1">
@@ -763,19 +772,24 @@ function PayScreen() {
             <dt>乘车人</dt><dd>${o.pax.join('、')}</dd>
             <dt>出票状态</dt><dd>${statePill(o.status)}</dd>
           </dl>
-          <div class="sect-title">支付方式（模拟支付，不接真实渠道）</div>
-          <div class="pay-row on"><span>◎ 模拟钱包支付</span><span class="t2">余额充足</span></div>
-          <div class="pay-row"><span>◎ 模拟银行卡</span><span class="t2">尾号 8888</span></div>
+          <div style="opacity:${dead ? 0.45 : 1}">
+            <div class="sect-title">支付方式（模拟支付，不接真实渠道）</div>
+            <div class="pay-row on"><span>◎ 模拟钱包支付</span><span class="t2">余额充足</span></div>
+            <div class="pay-row"><span>◎ 模拟银行卡</span><span class="t2">尾号 8888</span></div>
+          </div>
         </div>
         <div style="width:300px;text-align:right">
           <div class="t2" style="font-size:12px">应付金额</div>
           <div class="pay-amt">${money(o.amount)}</div>
-          <div class="banner warn" style="margin:16px 0;text-align:left;font-size:12px">
-            超过 30 分钟未支付，订单将自动取消，座位区间自动释放。
-          </div>
-          <button class="btn primary block" data-act="pay" ${state.paying ? 'disabled' : ''}>
-            ${state.paying ? '<span class="spin"></span>支付处理中…' : '确认支付 ' + money(o.amount)}</button>
-          <button class="btn block" style="margin-top:10px" data-act="abandon">放弃支付（取消订单）</button>
+          ${dead ? '' : `<div class="banner warn" style="margin:16px 0;text-align:left;font-size:12px">
+            超过 30 分钟未支付，订单将自动取消，座位区间自动释放。倒计时归零时系统会立即取消订单。
+          </div>`}
+          ${dead
+            ? `<button class="btn primary block" data-act="reorder">重新下单</button>
+               <button class="btn block" style="margin-top:10px" data-act="goOrders">查看我的订单</button>`
+            : `<button class="btn primary block" data-act="pay" ${state.paying ? 'disabled' : ''}>
+                 ${state.paying ? '<span class="spin"></span>支付处理中…' : '确认支付 ' + money(o.amount)}</button>
+               <button class="btn block" style="margin-top:10px" data-act="abandon">放弃支付（取消订单）</button>`}
         </div>
       </div>
     </div>
@@ -1343,6 +1357,7 @@ function DemoPanel() {
       <div class="demo-grp"><b>③ 业务场景</b>
         <button data-act="conflict">模拟抢座冲突（在选座页点提交时触发）</button>
         <button data-act="fulfill">模拟有人退票 → 候补兑现</button>
+        <button data-act="timeoutDemo">模拟支付超时（需在支付页）</button>
         <button data-act="reset">重置全部演示数据</button>
       </div>
       <div class="demo-note">提示：进入"选座购票"页后再点"模拟抢座冲突"，然后点「提交订单」，可以看到红色冲突提示与座位图自动刷新。</div>
@@ -1374,7 +1389,7 @@ function render() {
       : state.modal === 'pax' ? PaxModal() : '';
   $('#drawer-root').innerHTML = state.drawer === 'train' ? TrainDrawer()
     : state.drawer === 'order' ? OrderDrawer() : '';
-  if (state.screen === 'pay' && state.payOrder) {
+  if (state.screen === 'pay' && state.payOrder && state.payOrder.status === '待支付') {
     tickPay();
     payTimer = setInterval(tickPay, 1000);
   }
@@ -1382,13 +1397,24 @@ function render() {
 function tickPay() {
   const el = $('#cd');
   if (!el || !state.payOrder) return;
-  const ms = state.payOrder.expireAt - Date.now();
-  el.textContent = mmss(ms);
-  el.className = 'cd ' + (ms < 60000 ? 'danger' : ms < 300000 ? 'warn' : '');
+  const o = state.payOrder;
+  const ms = o.expireAt - Date.now();
   if (ms <= 0) {
     el.textContent = '00:00';
+    el.className = 'cd danger';
     if (payTimer) { clearInterval(payTimer); payTimer = null; }
+    if (o.status === '待支付' && expireOrder(o)) {
+      state.banner = {
+        type: 'warn',
+        text: `订单 ${o.id} 超过 30 分钟未支付，系统已自动取消该订单；座位 ${seatText(o)} 的 ${stopName(trainByNo(o.trainNo), o.a)} → ${stopName(trainByNo(o.trainNo), o.b)} 区间已释放，可被其他乘客购买。`
+      };
+      render();
+      toast('支付超时，订单已自动取消，区间已释放', 'warn');
+    }
+    return;
   }
+  el.textContent = mmss(ms);
+  el.className = 'cd ' + (ms < 60000 ? 'danger' : ms < 300000 ? 'warn' : '');
 }
 
 /* ---------------- Toast ---------------- */
@@ -1464,7 +1490,28 @@ document.addEventListener('click', e => {
     case 'payOrder': {
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
-      state.payOrder = o; state.screen = 'pay'; state.drawer = null; state.banner = null; render(); break;
+      if (o.status === '待支付' && o.expireAt && Date.now() >= o.expireAt) {
+        expireOrder(o);
+        state.banner = { type: 'warn', text: `订单 ${o.id} 已超过 30 分钟未支付，已自动取消，座位区间已释放。` };
+      }
+      state.payOrder = o; state.screen = 'pay'; state.drawer = null; render(); break;
+    }
+    case 'reorder': {
+      const o = state.payOrder;
+      if (!o) { goTo('search'); break; }
+      const paxIds = state.paxs.filter(p => o.pax.includes(p.name)).map(p => p.id);
+      state.book = { trainNo: o.trainNo, cls: o.cls, seats: [],
+        pax: paxIds.length ? paxIds.slice(0, o.pax.length) : ['p1'], a: o.a, b: o.b };
+      state.payOrder = null;
+      state.screen = 'confirm';
+      state.banner = { type: 'info', text: `原座位 ${seatText(o)} 的 ${stopName(trainByNo(o.trainNo), o.a)} → ${stopName(trainByNo(o.trainNo), o.b)} 区间已释放。请重新选座后提交订单。` };
+      render(); break;
+    }
+    case 'timeoutDemo': {
+      if (state.screen !== 'pay' || !state.payOrder) { toast('请先提交订单进入支付页，再点这个开关', 'warn'); return; }
+      state.payOrder.expireAt = Date.now() - 1000;
+      tickPay();
+      break;
     }
     case 'cancelOrder': {
       cancelOrder(id);
@@ -1662,6 +1709,14 @@ function submitOrder() {
 function doPay() {
   const o = state.payOrder;
   if (!o) return;
+  if (o.status !== '待支付') { toast('该订单已取消，不能再支付', 'err'); return; }
+  if (Date.now() >= o.expireAt) {
+    expireOrder(o);
+    state.banner = { type: 'warn', text: `订单 ${o.id} 已超过 30 分钟未支付，系统自动取消，座位区间已释放。请重新下单。` };
+    render();
+    toast('订单已超时，无法支付', 'err');
+    return;
+  }
   state.paying = true; render();
   setTimeout(() => {
     o.status = '已支付';
@@ -1676,14 +1731,28 @@ function doPay() {
     toast('支付成功，出票完成', 'ok');
   }, 900);
 }
-function cancelOrder(id) {
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
+function expireOrder(o) {
+  if (!o || o.status !== '待支付') return false;
   o.status = '已取消';
   (o.seats || [o.seat]).forEach(s => {
     const rs = OCC[o.trainNo + '|' + o.cls] && OCC[o.trainNo + '|' + o.cls][s];
     if (rs) rs.forEach(r => { if (r.s === o.a && r.e === o.b && r.status === '待支付') r.status = '已取消'; });
   });
+  return true;
+}
+function expireSweep() {
+  const dead = state.orders.filter(o => o.status === '待支付' && o.expireAt && Date.now() >= o.expireAt);
+  if (!dead.length) return;
+  dead.forEach(o => expireOrder(o));
+  if (state.screen === 'orders' || state.screen === 'pay') {
+    state.banner = { type: 'warn', text: `订单 ${dead[0].id} 超过 30 分钟未支付，已自动取消，座位区间已释放。` };
+    render();
+  }
+}
+function cancelOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  expireOrder(o);
   if (state.payOrder && state.payOrder.id === id) state.payOrder = null;
   state.modal = null; state.drawer = null;
 }
@@ -1722,6 +1791,7 @@ function savePax(id) {
 /* ---------------- 启动 ---------------- */
 init();
 render();
+setInterval(expireSweep, 2000);
 </script>
 </body>
 </html>
