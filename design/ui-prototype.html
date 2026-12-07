@@ -369,7 +369,10 @@ function occSeed() {
         { s: 1, e: 2, by: '李*', order: '1024', status: '已支付' },
         { s: 2, e: 3, by: '王*', order: '1025', status: '已支付' }
       ],
-      '05B': [{ s: 1, e: 3, by: '赵*', order: '1026', status: '已支付' }],
+      '05B': [
+        { s: 0, e: 1, by: '张*', order: '0923', status: '已支付' },
+        { s: 1, e: 3, by: '赵*', order: '1026', status: '已支付' }
+      ],
       '05C': [{ s: 0, e: 1, by: '刘*', order: '1027', status: '已退票' }],
       '06A': [{ s: 2, e: 3, by: '陈*', order: '1028', status: '已支付' }],
       '07B': [{ s: 0, e: 2, by: '周*', order: '1029', status: '已支付' }]
@@ -421,7 +424,9 @@ function orderSeed() {
     { train: 'G1', cls: '商务座', seat: '01A', a: 2, b: 3, st: '已支付', h: 12 },
     { train: 'G1', cls: '二等座', seat: '08B', a: 0, b: 3, st: '已乘车', h: -72 },
     { train: 'G9', cls: '二等座', seat: '09A', a: 0, b: 1, st: '已退票', h: 30 },
-    { train: 'G1', cls: '二等座', seat: '10C', a: 1, b: 3, st: '已取消', h: 60 }
+    { train: 'G1', cls: '二等座', seat: '10C', a: 1, b: 3, st: '已取消', h: 60 },
+    // Q1 演示订单：已支付但已发车（3 小时前）→ 列表/详情不给退票入口
+    { train: 'G1', cls: '二等座', seat: '05B', a: 0, b: 1, st: '已支付', h: -3 }
   ];
   const paxes = paxSeed();
   return rows.map((r, i) => {
@@ -836,7 +841,7 @@ function OrdersScreen() {
           <td style="white-space:nowrap">
             ${o.status === '待支付' ? `<button class="btn primary sm" data-act="payOrder" data-id="${o.id}">去支付</button>
               <button class="btn sm danger" data-act="cancelOrder" data-id="${o.id}">取消</button>` : ''}
-            ${o.status === '已支付' ? `<button class="btn sm danger" data-act="refundAsk" data-id="${o.id}">退票</button>
+            ${o.status === '已支付' ? `${o.departAt > Date.now() ? `<button class="btn sm danger" data-act="refundAsk" data-id="${o.id}">退票</button>` : `<span class="t2" style="font-size:12px">已发车，不可退票</span>`}
               <button class="btn sm" data-act="rebookAsk" data-id="${o.id}">改签</button>` : ''}
             ${o.status === '已退票' ? `<button class="link" data-act="orderDetail" data-id="${o.id}">查看退款</button>` : ''}
             ${o.status === '已乘车' || o.status === '已取消' ? `<span class="t2" style="font-size:12px">无可用操作</span>` : ''}
@@ -901,7 +906,7 @@ function OrderDrawer() {
       <div style="margin-top:22px;display:flex;gap:10px">
         ${o.status === '待支付' ? `<button class="btn primary" data-act="payOrder" data-id="${o.id}">去支付</button>
           <button class="btn danger" data-act="cancelOrder" data-id="${o.id}">取消订单</button>` : ''}
-        ${o.status === '已支付' ? `<button class="btn danger" data-act="refundAsk" data-id="${o.id}">申请退票</button>
+        ${o.status === '已支付' ? `${o.departAt > Date.now() ? `<button class="btn danger" data-act="refundAsk" data-id="${o.id}">申请退票</button>` : `<span class="t2" style="font-size:12px">已发车，不可退票</span>`}
           <button class="btn" data-act="rebookAsk" data-id="${o.id}">改签</button>` : ''}
         <button class="btn" data-act="closeDrawer">关闭</button>
       </div>
@@ -1519,7 +1524,12 @@ document.addEventListener('click', e => {
       cancelOrder(id);
       toast('订单已取消，座位区间已释放', 'ok'); render(); break;
     }
-    case 'refundAsk': state.modal = 'refund'; state.modalOrder = id; render(); break;
+    case 'refundAsk': {
+      const ro = state.orders.find(x => x.id === id);
+      /* Q1 拍板：开车后不可退票——拦截报价后、弹窗前刚好发车的竞态 */
+      if (ro && ro.departAt <= Date.now()) { toast('列车已发车，不能退票', 'err'); render(); break; }
+      state.modal = 'refund'; state.modalOrder = id; render(); break;
+    }
     case 'refundConfirm': {
       const o = state.orders.find(x => x.id === id);
       const tier = refundTier(o);
