@@ -434,7 +434,9 @@ function orderSeed() {
       status: r.st, departAt, createdAt: created,
       amount: priceOf(tr, r.cls, r.a, r.b),
       pax: [paxes[i % 2 === 0 ? 0 : 1].name],
-      refundFee: r.st === '已退票' ? Math.round(priceOf(tr, r.cls, r.a, r.b) * 0.05 * 100) / 100 : null
+      refundFee: r.st === '已退票'
+        ? Math.round(priceOf(tr, r.cls, r.a, r.b) * refundTier({ departAt }).rate * 100) / 100
+        : null
     };
   }).map(o => {
     o.expireAt = o.createdAt.getTime() + 30 * 60000;
@@ -1223,7 +1225,7 @@ function AdminSeatsScreen() {
       <th style="width:110px">状态</th></tr></thead><tbody>
       ${seats.map(seat => {
         const rs = recsOf(sel.train, sel.cls, seat);
-        const used = rs.filter(r => r.status === '已支付' || r.status === '待支付').length;
+        const used = rs.filter(r => r.status !== '已退票' && r.status !== '已取消').length;
         return `<tr>
           <td class="mono strong">${seatCar(sel.cls)}${seat}</td>
           ${segs.map(sg => {
@@ -1541,7 +1543,7 @@ document.addEventListener('click', e => {
       const diff = Math.round((newPrice - o.amount) * 100) / 100;
       o.trainNo = nt.no; o.amount = newPrice; o.departAt = new Date(NOW.getTime() + 24 * 3600000);
       state.modal = null;
-      state.banner = { type: 'ok', text: `改签成功：新 ${nt.no}，${diff > 0 ? '补差价 ' + money(diff) : diff < 0 ? '退还差价 ' + money(-diff) : '无差价'}（模拟支付）。原车次座位区间已释放，新车次将重新分配区间。` };
+      state.banner = { type: 'ok', text: `改签成功：新 ${nt.no}，${diff > 0 ? '补差价 ' + money(diff) : diff < 0 ? '退还差价 ' + money(-diff) : '无差价'}（模拟支付）。原型演示：区间占用未联动；真实开发会重新进入选座页，释放原区间并占用新区间（见交接文档 §11.3）。` };
       state.screen = 'orders'; render(); toast('改签成功', 'ok'); break;
     }
     case 'wlSubmit': submitWaitlist(); break;
