@@ -4,8 +4,10 @@
    1) 默认走真实后端（BASE + /api，字段契约见 backend/API_Spec.md）；
    2) 当后端不可用（网络失败/超时）或后端数据库未正常运行（HTTP 5xx）时，
       自动降级到 src/api/mock.js 的本地演示数据（localStorage），页面无感继续可用；
-   3) 降级一旦触发即锁定为 mock 模式（store.mockMode=true），页面顶部显示提示，
-      点击“重试连接后端”刷新页面即可恢复真实数据链路。
+   3) 降级一旦触发即锁定为 mock 模式（store.mockMode=true），页面顶部显示提示；
+      若当前是 mock 会话（token='mock-local'），刷新后直接继续走 mock，不把假凭证发给
+      真实后端（避免后端活着但数据库断开时 401 清会话/登出，BUG-23）；
+      点击提示条“重试连接后端”先探测真实 /api/health，恢复后清掉 mock 会话重新登录真实后端。
    业务错误（4xx：参数/权限/座位冲突/状态不允许等）绝不降级，按原错误抛给页面。
    ===================================================================== */
 import { store, setSession, toast } from '../store.js'
@@ -62,6 +64,11 @@ async function req(path, { method = 'GET', body, auth = true } = {}) {
   }
 
   if (res.status === 401) {
+    /* BUG-23：mock 会话的假凭证打到真实后端会 401——这不是真实登录过期，
+       不能清会话/登出，应视为“真实后端不可用”并继续走 mock。 */
+    if (token === 'mock-local') {
+      throw new ApiError('UNAVAILABLE', '本地 Mock 会话不访问真实后端，继续使用演示数据。', undefined, true)
+    }
     setSession(null)
     toast('登录已过期，请重新登录', 'warn')
     throw new ApiError('AUTH', '登录已过期，请重新登录。')
@@ -95,29 +102,50 @@ async function loadMock() {
   return mockModule
 }
 
-function enterMock(err) {
+function enterMock(err, silent = false) {
   if (!store.mockMode) {
     store.mockMode = true
-    store.mockReason = err?.message || '后端或数据库不可用'
-    console.warn('[api] 后端/数据库不可用，已自动切换为本地 Mock 演示数据：', store.mockReason)
-    toast('后端/数据库不可用，已切换为 Mock 演示数据', 'warn')
+    store.mockReason = typeof err === 'string' ? err : (err?.message || '后端或数据库不可用')
+    console.warn('[api] 已进入本地 Mock 演示模式：', store.mockReason)
+    if (!silent) toast('后端/数据库不可用，已切换为 Mock 演示数据', 'warn')
   }
 }
 
 /* 先试真实接口；仅“不可用”类错误（网络/超时/5xx）降级到 mock。
    4xx 业务错误原样抛出，页面照常展示（座位冲突/权限不足/状态不允许等）。
-   降级后本次会话锁定 mock 模式，刷新页面可重试真实后端。 */
+   BUG-23：当前若持有 mock 假凭证（token='mock-local'，刷新后仍从 localStorage 恢复），
+   直接走 mock、不向真实后端发请求；否则后端活着但库断时刷新会 401 清会话登出。 */
 async function withFallback(realFn, mockFn) {
   if (!store.mockMode) {
-    try {
-      return await realFn()
-    } catch (e) {
-      if (!e || !e.unavailable) throw e
-      enterMock(e)
+    if (store.session?.token === 'mock-local') {
+      enterMock('当前为本地 Mock 演示会话，继续使用本地演示数据', true)
+    } else {
+      try {
+        return await realFn()
+      } catch (e) {
+        if (!e || !e.unavailable) throw e
+        enterMock(e)
+      }
     }
   }
   const m = await loadMock()
   return mockFn(m)
+}
+
+/* 真实后端恢复探测（只探 /api/health，不走 mock；供“重试连接后端”按钮使用） */
+export async function checkRealHealth() {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null
+  try {
+    const res = await fetch(BASE + '/health', { signal: ctrl?.signal })
+    if (!res.ok) return false
+    const data = await res.json().catch(() => null)
+    return data?.status === 'ok'
+  } catch (e) {
+    return false
+  } finally {
+    clearTimeout(timer)
+  }
 }
 const me = () => store.session?.username
 

@@ -80,4 +80,21 @@ ok('管理端车次 / 看板 / 订单 / 占用表（mock 数据）')
 await code(() => api.login('passenger', 'wrong-password'), 'BAD_LOGIN')
 ok('mock 模式业务错误码仍原样透传')
 
+/* 7. BUG-23 回归：mock 会话刷新后（内存 mockMode 丢失）不把 mock-local 假凭证发给真实后端 */
+assert.equal(store.session?.token, 'mock-local')
+let realFetchCalls = 0
+const realFetch = globalThis.fetch
+globalThis.fetch = async () => {
+  realFetchCalls++
+  return new Response(JSON.stringify({ code: 'AUTH', message: 'invalid token' }), { status: 401 })
+}
+store.mockMode = false // 模拟刷新后内存状态清零，只剩 localStorage 里的 mock 会话
+const afterRefresh = await api.myOrders({ status: '全部' })
+assert.equal(realFetchCalls, 0, 'mock 会话刷新后不应请求真实后端（否则 401 清会话登出）')
+assert.ok(Array.isArray(afterRefresh))
+assert.equal(store.mockMode, true, '应自动恢复 mock 模式')
+assert.ok(store.session?.token === 'mock-local', 'mock 会话不应被 401 清掉')
+globalThis.fetch = realFetch
+ok('BUG-23 回归：刷新后 mock 会话直接走 mock，无 401、会话不丢')
+
 console.log('\n✓ 后端不可用自动降级 Mock 自检全部通过（mockMode=' + store.mockMode + '，原因：' + store.mockReason + '）')

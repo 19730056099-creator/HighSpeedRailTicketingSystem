@@ -5,7 +5,11 @@ Vue 3 + Vite + vue-router（hash 路由）。**已接真实后端**（INT-01，2
 页面代码不感知数据来源；**当后端不可用（网络失败/超时）或后端数据库未正常运行（HTTP 5xx）时，
 请求层会自动降级到 `src/api/mock.js` 的本地 Mock 演示数据**（localStorage，`store.mockMode=true`），
 页面顶部显示黄色提示条并提供“重试连接后端”按钮；业务错误（4xx：座位冲突/权限/状态不允许等）
-不会降级，仍按原错误码返回页面。降级一旦触发即锁定至本次页面刷新，刷新后重新尝试真实后端。
+不会降级，仍按原错误码返回页面。降级一旦触发即锁定 mock 模式；**若当前会话是 mock 假凭证
+（`token='mock-local'`），刷新后继续直接走 mock、不会把假凭证发给真实后端**（修复 BUG-23：
+后端活着但数据库断开时刷新页面被 401 清会话登出）。点击提示条“重试连接后端”会先探测
+`/api/health`：仍不可用则保持 mock 会话；真实后端已恢复则清掉 mock 假凭证并刷新，重新走真实链路
+（mock 会话需重新用真实账号登录，真实 JWT 会话则保留）。
 
 依据：`design/PRD.md`、`design/design-spec.md`、`design/ui-flow.md`、`design/ui-prototype.html`（UI 验收已通过）。
 给后端的接口需求见工作区根目录 `frontend-api-needs.md`。

@@ -122,7 +122,10 @@ waitlist
     原样抛给页面；
   - 为 mock 方法适配页面参数（`myOrders` / `myWaitlist` / `listPax` / `savePax` / `submitWaitlist` /
     `createOrder` 自动注入当前登录用户名；mock 会话补 `token: 'mock-local'`）；
-  - 降级后本次会话锁定 mock 模式（避免真实会话与 mock 数据混用）；刷新页面即重新尝试真实后端。
+  - 降级后本次会话锁定 mock 模式（避免真实会话与 mock 数据混用）；
+  - **BUG-23 修复**：mock 会话（`token='mock-local'`）刷新后直接继续走 mock，不把假凭证发给真实后端；
+    即使真实请求收到 401 且 token 为 `mock-local`，也不清会话/不登出，而是按“不可用”继续降级；
+    “重试连接后端”按钮先探测真实 `/api/health`，恢复后清掉 mock 假凭证（真实 JWT 会话保留）并刷新重连。
 - `frontend/src/store.js`：新增 `mockMode`、`mockReason` 响应式状态；
 - `frontend/src/App.vue`：mock 模式下页面顶部显示黄色提示条
   “后端或数据库暂不可用，当前已自动切换为本地 Mock 演示数据…”，并提供“重试连接后端”按钮（刷新重试）；
@@ -148,6 +151,11 @@ waitlist
      `test-artifacts/assignment1/mock-fallback-orders.png`。
 4. **恢复真实后端**：重新启动后端并刷新页面，`store.mockMode` 复位为 `false`，再次运行
    `integration-check.mjs` 仍全部通过（真实数据链路）。
+5. **BUG-23 回归（后端进程活着、仅数据库断开）**：用隔离环境（后端 8081 + 临时 MySQL 3307 +
+   静态页 5178）实测 `test-scripts/a1-bug23-repro.mjs`：首次登录降级 mock，刷新访问 `/orders`
+   无任何 401 请求、URL 保持 `#/orders`、会话仍在；`a1-offline-browser.mjs` 8/8 通过、JS 错误 0。
+   数据库恢复后点击“重试连接后端”→ 清 mock 假凭证并刷新到登录页 → 真实登录得到真实 JWT、
+   提示条消失、订单页渲染真实数据。`fallback-check.mjs` 也新增了该场景的 Node 回归断言。
 
 ---
 
