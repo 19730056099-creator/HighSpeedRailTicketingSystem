@@ -1,0 +1,31 @@
+# CS-04 冷启动库 vs 本地库 结构 diff
+## columns diff:
+17c17
+< orders|train_no|varchar(8)|NO|~N
+---
+> orders|train_no|varchar(8)|NO|
+## index diff:
+7d6
+< orders|idx_trainno_date|train_no,travel_date
+## orders 列清单（冷启动库）:
+orders|id|bigint|NO|~N
+orders|code|varchar(20)|NO|~N
+orders|user_id|bigint|NO|~N
+orders|train_id|bigint|NO|~N
+orders|train_no|varchar(8)|NO|~N
+orders|cls|varchar(8)|NO|~N
+orders|a|int|NO|~N
+orders|b|int|NO|~N
+orders|amount|decimal(10,2)|NO|~N
+orders|status|varchar(8)|NO|~N
+orders|depart_at|bigint|NO|~N
+orders|travel_date|varchar(10)|NO|~N
+orders|created_at|bigint|NO|~N
+orders|expire_at|bigint|NO|~N
+orders|paid_at|bigint|YES|~N
+orders|refund_fee|decimal(10,2)|YES|~N
+orders|refund_back|decimal(10,2)|YES|~N
+orders|refund_tier_label|varchar(64)|YES|~N
+orders|rebook_from_train|varchar(8)|YES|~N
+orders|rebook_diff|decimal(10,2)|YES|~N
+orders|rebook_at|bigint|YES|~N

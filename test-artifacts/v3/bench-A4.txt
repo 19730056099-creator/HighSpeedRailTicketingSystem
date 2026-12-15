@@ -1,0 +1,8 @@
+目标 http://localhost:8080 ｜ 日期 2026-12-08 ｜ 预热 5 次
+
+串行 search 北京→上海           P50=8.2ms P95=9.9ms P99=19.3ms max=19.3ms min=7.0ms (n=50)  ✅ <500ms
+串行 seats 二等座[0,3)         P50=3.8ms P95=4.5ms P99=4.9ms max=4.9ms min=2.7ms (n=50)  ✅ <500ms
+串行 availability [0,2)     P50=3.9ms P95=6.2ms P99=15.2ms max=15.2ms min=2.4ms (n=50)  ✅ <500ms
+
+并发 20×search（5 轮，每轮 20 个请求全部返回）  单轮耗时 P50=21ms max=180ms  → 20 并发下最慢请求 180ms ✅ <500ms
+吞吐 ≈ 938 req/s

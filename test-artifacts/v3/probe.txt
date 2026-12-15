@@ -1,0 +1,43 @@
+目标 http://localhost:8080 ｜ 乘客 token=true ｜ 乘车人 id=4 ｜ 测试车次 TZ1796650416
+
+### P1 POST /api/orders（合法下单，空座 05A） → INTERNAL ← 阻塞
+HTTP 500  {"message":"服务暂时不可用，请稍后重试。","code":"INTERNAL"}
+
+### P2 POST /api/waitlist（登记候补） → INTERNAL ← 阻塞
+HTTP 500  {"message":"服务暂时不可用，请稍后重试。","code":"INTERNAL"}
+
+### P4a GET /api/orders/{种子已支付}/refund-quote → PASS
+HTTP 200 {"rate":0,"label":"距开车 8 天以上，免手续费","fee":0,"back":184.5,"hours":263.7089675}
+
+### P4b GET /api/orders/{种子已支付}/rebook-options（干净库基线） → PASS
+HTTP 200 alts=2 ["G9:188:3.5","D3:152:-32.5"] 
+
+### P4c GET /api/orders/{id} 详情（脱敏 + ops） → PASS
+HTTP 200 pax=[{"name":"张晓","idMasked":"3301**********1234"}] ops=提交订单/模拟支付成功
+
+### P4d 越权（读他人详情 / 支付他人订单） → FAIL
+读他人=200 undefined / 支付他人=403 FORBIDDEN
+
+### P4e 状态筛选 mine?status=已支付 → PASS
+HTTP 200 条数=4 状态=已支付
+
+### P3-0 新增 2 站车次 TZ1796650416（北京→济南，跑不到上海） → FAIL 创建失败（后续用例无法执行）
+HTTP 500 INTERNAL 服务暂时不可用，请稍后重试。
+
+### P5 临时号长度算式（为什么必然越界） → 说明
+"TMP-" + UUID.randomUUID() = 4 + 36 = 40 字符
+orders.code VARCHAR(20) / waitlist.code VARCHAR(12) → MySQL Data truncation → Spring 500 INTERNAL
+源码：OrderFactory.java:52、WaitlistService.java:100（回填正式号在 insert 之后：OrderFactory.java:70）
+
+================ 汇总 ================
+P1 POST /api/orders（合法下单，空座 05A）                     INTERNAL ← 阻塞
+P2 POST /api/waitlist（登记候补）                          INTERNAL ← 阻塞
+P4a GET /api/orders/{种子已支付}/refund-quote             PASS
+P4b GET /api/orders/{种子已支付}/rebook-options（干净库基线）    PASS
+P4c GET /api/orders/{id} 详情（脱敏 + ops）                PASS
+P4d 越权（读他人详情 / 支付他人订单）                               FAIL
+P4e 状态筛选 mine?status=已支付                             PASS
+P3-0 新增 2 站车次 TZ1796650416（北京→济南，跑不到上海）              FAIL 创建失败（后续用例无法执行）
+P5 临时号长度算式（为什么必然越界）                                  说明
+
+明细已存：test-artifacts/v3/probe.txt

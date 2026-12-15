@@ -1,0 +1,51 @@
++--------------------+-------------+------+-----+---------+----------------+
+| Field              | Type        | Null | Key | Default | Extra          |
++--------------------+-------------+------+-----+---------+----------------+
+| id                 | bigint      | NO   | PRI | NULL    | auto_increment |
+| code               | varchar(12) | NO   | UNI | NULL    |                |
+| user_id            | bigint      | NO   | MUL | NULL    |                |
+| from_name          | varchar(16) | NO   |     | NULL    |                |
+| to_name            | varchar(16) | NO   |     | NULL    |                |
+| a                  | int         | NO   |     | NULL    |                |
+| b                  | int         | NO   |     | NULL    |                |
+| travel_date        | varchar(10) | NO   |     | NULL    |                |
+| cls                | varchar(8)  | NO   |     | NULL    |                |
+| deadline           | bigint      | NO   |     | NULL    |                |
+| created_at         | bigint      | NO   |     | NULL    |                |
+| status             | varchar(8)  | NO   | MUL | NULL    |                |
+| fulfilled_order_id | bigint      | YES  |     | NULL    |                |
++--------------------+-------------+------+-----+---------+----------------+
++----------+--------------+------+-----+---------+----------------+
+| Field    | Type         | Null | Key | Default | Extra          |
++----------+--------------+------+-----+---------+----------------+
+| id       | bigint       | NO   | PRI | NULL    | auto_increment |
+| order_id | bigint       | YES  | MUL | NULL    |                |
+| user_id  | bigint       | YES  |     | NULL    |                |
+| action   | varchar(32)  | NO   |     | NULL    |                |
+| text     | varchar(255) | NO   |     | NULL    |                |
+| at       | bigint       | NO   |     | NULL    |                |
++----------+--------------+------+-----+---------+----------------+
++-------------+-------------+------+-----+---------+----------------+
+| Field       | Type        | Null | Key | Default | Extra          |
++-------------+-------------+------+-----+---------+----------------+
+| id          | bigint      | NO   | PRI | NULL    | auto_increment |
+| train_id    | bigint      | NO   | MUL | NULL    |                |
+| travel_date | varchar(10) | NO   |     | NULL    |                |
+| cls         | varchar(8)  | NO   |     | NULL    |                |
+| seat        | varchar(4)  | NO   |     | NULL    |                |
+| a           | int         | NO   |     | NULL    |                |
+| b           | int         | NO   |     | NULL    |                |
+| order_id    | bigint      | NO   | MUL | NULL    |                |
+| status      | varchar(8)  | NO   |     | NULL    |                |
+| created_at  | bigint      | NO   |     | NULL    |                |
++-------------+-------------+------+-----+---------+----------------+
++------------+-------------+------+-----+-----------+----------------+
+| Field      | Type        | Null | Key | Default   | Extra          |
++------------+-------------+------+-----+-----------+----------------+
+| id         | bigint      | NO   | PRI | NULL      | auto_increment |
+| username   | varchar(32) | NO   | UNI | NULL      |                |
+| name       | varchar(32) | NO   |     | NULL      |                |
+| role       | varchar(16) | NO   |     | passenger |                |
+| pwd_hash   | varchar(72) | NO   |     | NULL      |                |
+| created_at | bigint      | NO   |     | NULL      |                |
++------------+-------------+------+-----+-----------+----------------+

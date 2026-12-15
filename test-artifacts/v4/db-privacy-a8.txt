@@ -1,0 +1,22 @@
+username	prefix	len
+admin	$2a$10$	60
+other	$2a$10$	60
+passenger	$2a$10$	60
+action	n
+REGISTER	102
+LOGIN	49
+CREATE	19
+PAY	18
+RIDE	11
+REFUND	3
+TIMEOUT	3
+SEED	1
+REBOOK	1
+code	refund_fee	refund_tier_label
+HT202612070223	0.00	距开车 8 天以上，免手续费
+HT202612070723	9.40	距开车 48 小时以上，手续费 5%
+HT202612071027	36.90	距开车不足 24 小时，手续费 20%
+test_users
+102
+orders_total
+19

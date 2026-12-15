@@ -1,0 +1,101 @@
+目标 http://localhost:8080 ｜ 日期 2026-12-07
+
+✓ [G0] GET /api/health 返回 ok + 库版本 + 订单数  → {"status":"ok","db":"8.0.46-0ubuntu0.24.04.5","orders":19}
+✓ [G2-认证] 错误密码 → 400 BAD_LOGIN  → 400 BAD_LOGIN 账号或密码不正确。
+✓ [G2-认证] passenger/123456 登录成功并拿到 token + 角色  → 200 role=passenger token=eyJhbGciOiJIUzUx…
+✓ [G2-认证] admin 登录角色为 admin  → 200 role=admin
+✓ [G2-认证] other 账号可登录（分段复用占用表证据来源）  → 200
+✓ [G2-认证] 注册成功且角色恒为 passenger  → 200 role=passenger
+✓ [G2-认证] 重复注册 → 409 DUP_USER  → 409 DUP_USER
+✓ [G2-认证] 密码不足 6 位 → 400 BAD_LOGIN  → 400 BAD_LOGIN 账号必填，密码至少 6 位。
+✓ [G2-认证] 不带 token → 401 AUTH  → 401 AUTH
+✓ [G2-认证] 伪造 token → 401 AUTH  → 401 AUTH
+✓ [G2-认证] logout → 200 ok  → 200
+✓ [G2-查票] search 返回区间 [a,b) + 车次 + 三席别票价与余票  → 车次数=3，G1 二等座=662.5 余票=20
+✓ [G2-查票] 已停运车次（G2）不出现在结果中  → G1,G9,D3
+✓ [G2-查票] 方向反了 → 400 BAD_QUERY  → 400 BAD_QUERY 暂时只支持"北京→济南→南京→上海"方向的查询（演示数据）
+✓ [G2-查票] 不存在的站名 → 400 BAD_QUERY  → 400 BAD_QUERY
+✓ [G2-查票] 不存在车次 → 404 NOT_FOUND  → 404 NOT_FOUND
+✓ [G2-查票] availability 按区间给价与余票  → {"二等座":{"price":443.5,"free":21},"一等座":{"price":709,"free":15},"商务座":{"price":1329.5,"free":8}}
+✓ [G2-查票] seats 返回座位表 + tip 含各区间占用明细（含状态）  → 你选的区间已被占用 ⏎ 北京→济南：张*（已乘车） ⏎ 济南→南京：李*（已乘车） ⏎ 南京→上海：王*（已乘车）
+✓ [G2-查票] ⭐分段复用（后端）：05A 三段被三个不同乘客买走，且 [0,3) 整段被判定为不可售  → 张*/李*/王* → 你选的区间已被占用 ⏎ 北京→济南：张*（已乘车） ⏎ 济南→南京：李*（已乘车） ⏎ 南京→上海：王*（已乘车）
+✓ [G2-查票] ⭐已退票订单不占区间：05C（北京→济南 已退票）在整段查询里释放后可售  → 05C free=true | 你选的区间可售 ⏎ 北京→济南：刘*（已退票）
+✓ [G2-查票] 非法区间 a>b → 400 BAD_QUERY  → 400 BAD_QUERY
+✓ [G2-订单] 干净日期可下单的空座（生命周期用例前提）  → 2026-12-09 空座数=24（05A,05B,05C,05D,06A）
+✓ [G2-订单] 座位数 ≠ 人数 → 400 BAD_ORDER  → 400 BAD_ORDER 请为每位乘车人各选一个座位。
+✓ [G2-订单] 座位重复 → 400 BAD_ORDER  → 400 BAD_ORDER
+✓ [G2-订单] 抢种子已占区间 → 409 SEAT_CONFLICT 且点名座位/区间/订单  → {"from":"北京","to":"上海","seat":"3车05A","order":"#1023"}
+✗ [G2-订单] 下单成功：待支付 + 30 分钟窗口 + HT 订单号  → id=undefined 窗口=NaN 分钟 amount=undefined
+✗ [G2-订单] 订单详情含 paxDetails（脱敏）与 ops 操作记录  → pax=undefined ops=
+✗ [G2-订单] 他人订单详情 → 403 FORBIDDEN  → 404 NOT_FOUND
+✗ [G2-订单] 取消待支付订单 → 200（含 fulfilled 数组）  → 404
+✗ [G2-订单] 支付成功 → 已支付  → 404 undefined
+✗ [G2-订单] 重复支付 → 409 ALREADY_PAID  → 404 NOT_FOUND
+✗ [G2-订单] 对已取消单支付 → 409 ORDER_CANCELLED  → 404 NOT_FOUND
+✗ [G2-订单] refund-quote 给 档位/费率/手续费/实退/距开车小时  → {}
+✗ [G2-订单] 退票成功：档位原文与手续费落库 + fulfilled 数组  → {}
+✗ [G2-订单] 退已退票 → 409 BAD_STATUS  → 404 NOT_FOUND
+✗ [G2-订单] 退待支付/已取消单 → 409 BAD_STATUS  → 404 NOT_FOUND 订单不存在：undefined
+✗ [G2-订单] rebook-options 差价 = 新总额 − 原实付  → []
+✗ [G2-订单] 改签成功：状态保持已支付 + diff 回传  → {}
+✗ [G2-订单] 改签到停运车次 → 409 TRAIN_STOPPED 或 BAD_STATUS  → 404 NOT_FOUND 订单不存在：undefined
+✓ [G2-订单] mine?status 过滤后全部为该状态  → 条数=3
+✓ [G2-订单] mine 默认按 createdAt 倒序  → 1796649068891 > 1796476568891 > 1796476568891 > 1796476568891
+✓ [G2-订单] mine 按乘车日期范围过滤  → 条数=0
+✓ [G2-订单] 不存在的订单 → 404 NOT_FOUND  → 404 NOT_FOUND
+✓ [G2-候补] 出发站在到达站之后 → 400 BAD_QUERY  → 400 BAD_QUERY
+✓ [G2-候补] 截止时间已过 → 400 BAD_DEADLINE  → 400 BAD_DEADLINE 候补截止时间已过，请重新选择。
+✗ [G2-候补] 登记候补 → 200 排队中 + 全局位次 pos  → {}
+✓ [G2-候补] mine 只返回本人候补  → 条数=2
+✗ [G2-候补] 取消候补 → 已作废  → 404
+✗ [G2-候补] 重复取消 → 409 BAD_STATUS  → 404 NOT_FOUND
+✓ [G2-候补] 取消不存在的候补 → 404  → 404 NOT_FOUND
+✓ [G2-乘车人] 列表同时给原值（本人编辑用）与脱敏字段  → {"idno":"330102199805121234","idMasked":"3301**********1234","phoneMasked":"138****8000"}
+✓ [G2-乘车人] 姓名为空 → 400 BAD_PAX  → 400 BAD_PAX 请填写姓名。
+✓ [G2-乘车人] 证件 17 位 → 400 BAD_PAX  → 400 BAD_PAX
+✓ [G2-乘车人] 手机 7 位 → 400 BAD_PAX  → 400 BAD_PAX
+✓ [G2-乘车人] 证件末位 X（18 位）应通过  → 200 {"id":"7","name":"甲","type":"居民身份证","idno":"33010219980512123X","phone":"13900002222","sel
+✓ [G2-乘车人] 删除普通乘车人 → ok  → 200
+✓ [G2-乘车人] 删除本人乘车人 → 409 SELF_PAX  → 409 SELF_PAX 本人乘车人信息不能删除。
+✓ [G2-乘车人] 改他人乘车人 → 403 FORBIDDEN  → 404 NOT_FOUND
+✓ [G2-管理端] 乘客 token 访问 /api/admin/trains → 403  → 403 FORBIDDEN
+✓ [G2-管理端] 乘客 token 访问 /api/admin/orders → 403  → 403 FORBIDDEN
+✓ [G2-管理端] 乘客 token 访问 /api/admin/dashboard → 403  → 403 FORBIDDEN
+✓ [G2-管理端] 乘客 token 访问 /api/admin/seat-occupancy → 403  → 403 FORBIDDEN
+✓ [G2-管理端] admin/trains 含已停运车次  → 车次=G1/运营中 G9/运营中 D3/运营中 G2/已停运
+✓ [G2-管理端] 新增车次：<2 站 → 400 BAD_TRAIN  → 400 BAD_TRAIN 至少需要 2 个经停站。
+✓ [G2-管理端] 时刻非 HH:mm → 400 BAD_TRAIN  → 400 BAD_TRAIN 第 0 站出发时刻格式应为 HH:mm。
+✗ [G2-管理端] 车次号重复 → 400 BAD_TRAIN  → 200 undefined undefined
+✓ [G2-管理端] 票价数组长度 ≠ 站数−1 → 400 BAD_TRAIN  → 400 BAD_TRAIN 二等座 票价应为 1 段非负数字。
+✗ [G2-管理端] 合法新增 3 站车次 → 200  → 500 undefined
+✓ [G2-管理端] admin/orders 返回全部用户订单且筛选生效  → 条数=3
+✓ [G2-管理端] admin/orders?q=张 命中 订单号/用户名/乘车人姓名  → 条数=6
+✗ [G2-管理端] seat-occupancy 结构：segs + rows + cells(rec/cont/none)  → segs=1 rows=24
+✗ [G2-管理端] ⭐05A 三段互不重叠记录（分段复用数据库证据）  → ["0-1:张*:已乘车"]
+✓ [G2-管理端] 存在已释放记录（dead=true 灰线，含已退票）  → dead 单元格=1 个
+✓ [G2-管理端] 每行带 used（生效占用数）  → rows=24
+✓ [G2-管理端] dashboard：4 KPI + 7 天热力图 + Top5 + 今日订单  → kpis=今日销售额/今日订单数/今日平均上座率/候补兑现率 热力=3行×7列 top=5
+✗ [G2-超时] ORDER_EXPIRED 需真实等待/改库触发  → 见 test-report.md：由运维用 SQL 把某订单 expireAt 改到过去后复测（脚本已留接口）
+
+---- 汇总：通过 53 / 失败 21 / 待人工 1（共 76 条）----
+✗ [G2-订单] 下单成功：待支付 + 30 分钟窗口 + HT 订单号 :: id=undefined 窗口=NaN 分钟 amount=undefined
+✗ [G2-订单] 订单详情含 paxDetails（脱敏）与 ops 操作记录 :: pax=undefined ops=
+✗ [G2-订单] 他人订单详情 → 403 FORBIDDEN :: 404 NOT_FOUND
+✗ [G2-订单] 取消待支付订单 → 200（含 fulfilled 数组） :: 404
+✗ [G2-订单] 支付成功 → 已支付 :: 404 undefined
+✗ [G2-订单] 重复支付 → 409 ALREADY_PAID :: 404 NOT_FOUND
+✗ [G2-订单] 对已取消单支付 → 409 ORDER_CANCELLED :: 404 NOT_FOUND
+✗ [G2-订单] refund-quote 给 档位/费率/手续费/实退/距开车小时 :: {}
+✗ [G2-订单] 退票成功：档位原文与手续费落库 + fulfilled 数组 :: {}
+✗ [G2-订单] 退已退票 → 409 BAD_STATUS :: 404 NOT_FOUND
+✗ [G2-订单] 退待支付/已取消单 → 409 BAD_STATUS :: 404 NOT_FOUND 订单不存在：undefined
+✗ [G2-订单] rebook-options 差价 = 新总额 − 原实付 :: []
+✗ [G2-订单] 改签成功：状态保持已支付 + diff 回传 :: {}
+✗ [G2-订单] 改签到停运车次 → 409 TRAIN_STOPPED 或 BAD_STATUS :: 404 NOT_FOUND 订单不存在：undefined
+✗ [G2-候补] 登记候补 → 200 排队中 + 全局位次 pos :: {}
+✗ [G2-候补] 取消候补 → 已作废 :: 404
+✗ [G2-候补] 重复取消 → 409 BAD_STATUS :: 404 NOT_FOUND
+✗ [G2-管理端] 车次号重复 → 400 BAD_TRAIN :: 200 undefined undefined
+✗ [G2-管理端] 合法新增 3 站车次 → 200 :: 500 undefined
+✗ [G2-管理端] seat-occupancy 结构：segs + rows + cells(rec/cont/none) :: segs=1 rows=24
+✗ [G2-管理端] ⭐05A 三段互不重叠记录（分段复用数据库证据） :: ["0-1:张*:已乘车"]

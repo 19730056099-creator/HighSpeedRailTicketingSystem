@@ -1,0 +1,4 @@
+{"id":"HB08","owner":"passenger","from":"北京","to":"上海","date":"2026-12-08","cls":"二等座","deadline":1796745540000,"created":1796661087888,"status":"排队中","orderId":null,"pos":1}
+HTTP 200
+{"id":"HB09","owner":"passenger","from":"北京","to":"上海","date":"2026-12-09","cls":"二等座","deadline":1796831940000,"created":1796661087904,"status":"排队中","orderId":null,"pos":2}
+HTTP 200

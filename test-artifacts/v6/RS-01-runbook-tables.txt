@@ -1,0 +1,4 @@
+schema.sql 建的表 (10): op_log order_passenger orders passenger seat_occupancy train train_price train_stop user waitlist
+RUNBOOK §5 TRUNCATE 的表 (10): op_log order_passenger orders passenger seat_occupancy train train_price train_stop user waitlist
+漏清的表（会崩）: 无 ✅
+多清的表（库里没有，会报错）: 无 ✅

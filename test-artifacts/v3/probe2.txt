@@ -1,0 +1,95 @@
+
+### A0 新增 2 站车次 ZS485（北京→济南） → PASS
+    HTTP 200  
+
+### A1 GET /api/trains/search 北京→上海（库里出现跑不到上海的车次） → FAIL 500 INTERNAL ← BUG-11 运行时坐实
+    HTTP 500 code=INTERNAL msg=服务暂时不可用，请稍后重试。 车次=(无)
+
+### A2 GET /api/orders/{id}/rebook-options（同一颗雷，订单 13 区间 [0,1)） → PASS alts=3
+    HTTP 200 code=- alts=3 
+
+### A3 换成 3 站车次 ZT485（北京→济南→南京）后：查 北京→南京 / 北京→上海 → FAIL 仍 500
+    北京→南京 HTTP 500 车次= / 北京→上海 HTTP 500 车次=
+
+### B1 新增车次号 12 字符（train.no VARCHAR(8)） → FAIL INTERNAL → 应为 400 BAD_TRAIN
+    HTTP 500 code=INTERNAL msg=服务暂时不可用，请稍后重试。
+
+### B2 站名 14 字（train_stop.name VARCHAR(16)，但不在 4 站演示表里） → HTTP 200 
+    HTTP 200 code=- msg=
+
+### B3 车次号重复 → 400 BAD_TRAIN → FAIL
+    HTTP 200 undefined 
+
+### B4 只有 1 站 → 400 BAD_TRAIN → PASS
+    HTTP 400 BAD_TRAIN 至少需要 2 个经停站。
+
+### C1 本人读自己的订单 → 200 → PASS
+    HTTP 200 
+
+### C2 他人读该订单 → 403 → PASS
+    HTTP 403 FORBIDDEN 返回体含订单=false
+
+### C3 他人支付/退票/改签/取消该订单 → 全 403 → PASS
+    pay=403 refund=403 rebook=403 cancel=403
+
+### C4 越权尝试后订单状态未被改动 → PASS 仍为已支付
+    status=已支付 amount=184.5
+
+### C5 乘客 token 访问 /api/admin/trains → 403 → PASS
+    HTTP 403 FORBIDDEN
+
+### C5 乘客 token 访问 /api/admin/orders → 403 → PASS
+    HTTP 403 FORBIDDEN
+
+### C5 乘客 token 访问 /api/admin/dashboard → 403 → PASS
+    HTTP 403 FORBIDDEN
+
+### C5 乘客 token 访问 /api/admin/seat-occupancy → 403 → PASS
+    HTTP 403 FORBIDDEN
+
+### D1 admin/trains 含已停运车次 → PASS
+    车次=G1/运营中 G9/运营中 D3/运营中 G2/已停运 ZS485/运营中 ZT485/运营中 Z485/运营中
+
+### D2 admin/orders 跨用户 + 状态筛选 + q 搜索 → PASS
+    已支付=4 条（用户=passenger） q=张=6 条
+
+### D3 ⭐占用表：G1+今天+二等座 的 05A 三段互不重叠（分段复用真库证据） → FAIL
+    HTTP 200 segs=1 rows=24 05A=["0-1:张*:已乘车"]
+
+### D4 看板：4 KPI + 7 天热力 + Top5 + 今日订单 → PASS
+    HTTP 200 kpis=今日销售额=¥0.00 / 今日订单数=1 笔 / 今日平均上座率=0.0% / 候补兑现率=0.0% 热力=6行 top=["北京 → :4","上海 → :4","北京 → 上海:4"," → :3","北京 → 南京:2"]
+
+### E1 前端来源 5173 的 CORS 预检 → PASS
+    HTTP 200 allow-origin=http://localhost:5173 allow-headers=authorization, content-type
+
+### E2 非白名单来源不返回 allow-origin → PASS
+    allow-origin=(无)
+cleanup ZS485 → 200 已停运
+cleanup ZT485 → 200 已停运
+cleanup Z485 → 200 已停运
+
+================ 汇总 ================
+A0 新增 2 站车次 ZS485（北京→济南）                                       PASS
+A1 GET /api/trains/search 北京→上海（库里出现跑不到上海的车次）                  FAIL 500 INTERNAL ← BUG-11 运行时坐实
+A2 GET /api/orders/{id}/rebook-options（同一颗雷，订单 13 区间 [0,1)）    PASS alts=3
+A3 换成 3 站车次 ZT485（北京→济南→南京）后：查 北京→南京 / 北京→上海                   FAIL 仍 500
+B1 新增车次号 12 字符（train.no VARCHAR(8)）                            FAIL INTERNAL → 应为 400 BAD_TRAIN
+B2 站名 14 字（train_stop.name VARCHAR(16)，但不在 4 站演示表里）            HTTP 200 
+B3 车次号重复 → 400 BAD_TRAIN                                       FAIL
+B4 只有 1 站 → 400 BAD_TRAIN                                      PASS
+C1 本人读自己的订单 → 200                                              PASS
+C2 他人读该订单 → 403                                                PASS
+C3 他人支付/退票/改签/取消该订单 → 全 403                                    PASS
+C4 越权尝试后订单状态未被改动                                               PASS 仍为已支付
+C5 乘客 token 访问 /api/admin/trains → 403                         PASS
+C5 乘客 token 访问 /api/admin/orders → 403                         PASS
+C5 乘客 token 访问 /api/admin/dashboard → 403                      PASS
+C5 乘客 token 访问 /api/admin/seat-occupancy → 403                 PASS
+D1 admin/trains 含已停运车次                                         PASS
+D2 admin/orders 跨用户 + 状态筛选 + q 搜索                              PASS
+D3 ⭐占用表：G1+今天+二等座 的 05A 三段互不重叠（分段复用真库证据）                       FAIL
+D4 看板：4 KPI + 7 天热力 + Top5 + 今日订单                              PASS
+E1 前端来源 5173 的 CORS 预检                                         PASS
+E2 非白名单来源不返回 allow-origin                                      PASS
+
+本轮新增并置为已停运的车次：ZS485, ZT485, Z485

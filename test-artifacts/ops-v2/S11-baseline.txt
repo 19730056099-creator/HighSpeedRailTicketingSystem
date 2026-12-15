@@ -1,0 +1,23 @@
+### 步骤11 基线快照固化 2026-12-08 16:28:34
+total 64
+drwx------ 2 hsr  hsr  4096 2026-12-08 16:28 .
+drwxr-xr-x 6 root root 4096 2026-12-08 09:59 ..
+-rw-r----- 1 hsr  hsr  4980 2026-12-08 09:59 hsr-2026-12-08_0959.sql.gz
+-rw-r----- 1 hsr  hsr  5030 2026-12-08 10:02 hsr-2026-12-08_1002.sql.gz
+-rw-r----- 1 hsr  hsr  5296 2026-12-08 16:23 hsr-2026-12-08_1623.sql.gz
+-rw-r----- 1 hsr  hsr  4963 2026-12-08 16:26 hsr-2026-12-08_1626.sql.gz
+-rw-r----- 1 hsr  hsr  5030 2026-12-08 10:02 hsr-baseline-2026-12-08_final.sql.gz
+-rw-r----- 1 hsr  hsr  4957 2026-12-08 09:59 hsr-baseline-2026-12-08.sql.gz
+-rw-r----- 1 hsr  hsr  4963 2026-12-08 16:26 hsr-baseline-2026-12-08_v1.0.1.sql.gz
+--- 当前 jar 与回退点 ---
+cc78430f8bfcf1f18da1e34785dbde447e3809e24736b4d0f75ed730c1fb1a34  /opt/hsr/backend/hsr-backend-1.0.0.jar
+90d68fcd321e13b23a0d3294e11e22c7fdc9fa853b384f19046693143ab3d134  /opt/hsr/backend/hsr-backend-1.0.0.jar.v1.0.0.bak-1623
+90d68fcd321e13b23a0d3294e11e22c7fdc9fa853b384f19046693143ab3d134  /opt/hsr/backend/hsr-backend-1.0.0.jar.prev
+total 85180
+drwxr-x--- 2 hsr  hsr      4096 2026-12-08 16:23 .
+drwxr-xr-x 6 root root     4096 2026-12-08 09:59 ..
+-rw------- 1 hsr  hsr       301 2026-12-08 09:54 .env
+-rw-r----- 1 hsr  hsr  29067054 2026-12-08 16:23 hsr-backend-1.0.0.jar
+-rw-r----- 1 hsr  hsr  29066421 2026-12-08 09:54 hsr-backend-1.0.0.jar.prev
+-rw-r----- 1 hsr  hsr  29066421 2026-12-08 09:54 hsr-backend-1.0.0.jar.v1.0.0.bak-1623
+-rw------- 1 hsr  hsr        57 2026-12-08 09:59 .my.cnf

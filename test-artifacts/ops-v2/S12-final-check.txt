@@ -1,0 +1,6 @@
+### 收尾复核 2026-12-08 16:30:24
+{"status":"ok","db":"8.0.46-0ubuntu0.24.04.6","orders":19}
+首页 200 / 耗时 0.031915s
+orders=19 waitlist=HB0001:排队中,HB0002:已作废 op_log=55
+cc78430f8bfcf1f1
+active active active 

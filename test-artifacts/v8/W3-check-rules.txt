@@ -1,0 +1,6 @@
+
+> hsr-ticketing-frontend@1.0.0 check:rules
+> node scripts/rules-check.mjs
+
+✓ 规则自检全部通过：区间冲突 / 首尾相接 / 退票释放 / 区间票价 / 退票分档 / 座位表
+rules rc=0

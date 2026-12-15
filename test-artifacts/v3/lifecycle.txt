@@ -1,0 +1,94 @@
+
+### L1-1 对已支付订单重复支付 → 409 ALREADY_PAID → PASS
+    HTTP 409 ALREADY_PAID 该订单已支付，请勿重复支付。
+
+### L1-2 退「已乘车」订单 → 409（后端拒绝；界面 mock 层却允许退 20%） → PASS 409 BAD_STATUS
+    HTTP 409 BAD_STATUS 只有已支付订单可以退票。
+
+### L1-3 退「已退票」订单 → 409 BAD_STATUS → PASS
+    HTTP 409 BAD_STATUS
+
+### L1-4 退「已取消」订单 → 409 BAD_STATUS → PASS
+    HTTP 409 BAD_STATUS
+
+### L1-5 取消已支付订单 → 409（只有待支付可取消） → PASS
+    HTTP 409 BAD_STATUS 只有待支付订单可以取消。
+
+### L1-6 改签到已停运车次 → 409 TRAIN_STOPPED → PASS TRAIN_STOPPED
+    HTTP 409 TRAIN_STOPPED 新车次已停运，无法改签。
+
+### L1-7 改签座位数 ≠ 人数 → 400 BAD_ORDER → PASS
+    HTTP 400 BAD_ORDER 请为每位乘车人各选一个座位。
+
+### L1-8 对「已乘车」订单要退票报价 → 409 BAD_STATUS → PASS（与界面 mock 层"已发车仍可退 20%"口径不一致，见报告 BUG-04/Q1）
+    HTTP 409 BAD_STATUS 只有已支付订单可以退票。
+
+### L2-0 超时前状态 → 待支付（等 sweep）
+    status=待支付 expireAt=21:41:08
+
+### L2-1 下单占用的座位当前在座位图上=不可售 → true
+    订单座位=05D free=false
+
+### L2-2 sweep 自动把过期待支付转为已取消 → PASS
+    等待 150s，最终 status=已取消
+
+### L2-3 ⭐超时取消后区间被释放（座位图重新可售） → true
+    free=true（05D）
+
+### L2-4 超时后再点支付 → 409 ORDER_EXPIRED（含 data.fulfilled） → FAIL
+    HTTP 409 ORDER_CANCELLED {}
+
+### L2-5 订单详情操作记录出现「超时未支付自动取消」 → PASS
+    ops=提交订单 / 订单超时未支付，自动取消
+
+### L3-1 退票成功 + 金额自洽（票价=手续费+实退） → PASS
+    HTTP 200 档位=距开车 8 天以上，免手续费 fee=0 back=184.5 amount=184.5 fulfilled=[]
+
+### L3-2 ⭐退票后同座位同区间重新可售 → PASS
+    05A free: false → true
+
+### L3-3 退票口径落库并回读（status/refundFee/档位原文/操作记录） → true
+    status=已退票 refundFee=0 tier=距开车 8 天以上，免手续费 ops=提交订单 / 模拟支付成功 / 退票成功，区间已释放
+
+### L3-4 重复退票 → 409 BAD_STATUS → PASS
+    HTTP 409 BAD_STATUS
+
+### L4-0 改签候选（差价 = 新总额 − 原实付） → PASS
+    原单 G9 北京→上海 ¥1072 ｜ 候选=["G1 ¥1059 diff-13","D3 ¥863 diff-209"]
+
+### L4-1 目标车次同席别同区间的空座 → PASS
+    D3/一等座 空座=01A,01B,01C,01D,02A,02B
+
+### L4-2 改签成功：状态保持已支付 + diff + 改签历史 → PASS
+    HTTP 200  新车次=D3 座位=["01A"] diff=-209 rebook={"fromTrain":"G9","diff":-209,"at":1796650872609}
+
+### L4-3 ⭐原车次区间已释放（原座位重新可售） → PASS
+    G9 03B free=true
+
+### L4-4 ⭐BUG-08 占用表里释放记录的状态词（后端应写「已改签」） → PASS 后端=已改签（前端不认识该状态 → BUG-08 成立）
+    G9 03B 单元格=["0-3::已改签(dead)","cont","cont"]
+
+================ 汇总 ================
+L1-1 对已支付订单重复支付 → 409 ALREADY_PAID             PASS
+L1-2 退「已乘车」订单 → 409（后端拒绝；界面 mock 层却允许退 20%）    PASS 409 BAD_STATUS
+L1-3 退「已退票」订单 → 409 BAD_STATUS                 PASS
+L1-4 退「已取消」订单 → 409 BAD_STATUS                 PASS
+L1-5 取消已支付订单 → 409（只有待支付可取消）                   PASS
+L1-6 改签到已停运车次 → 409 TRAIN_STOPPED              PASS TRAIN_STOPPED
+L1-7 改签座位数 ≠ 人数 → 400 BAD_ORDER                PASS
+L1-8 对「已乘车」订单要退票报价 → 409 BAD_STATUS            PASS（与界面 mock 层"已发车仍可退 20%"口径不一致，见报告 BUG-04/Q1）
+L2-0 超时前状态                                     待支付（等 sweep）
+L2-1 下单占用的座位当前在座位图上=不可售                        true
+L2-2 sweep 自动把过期待支付转为已取消                       PASS
+L2-3 ⭐超时取消后区间被释放（座位图重新可售）                      true
+L2-4 超时后再点支付 → 409 ORDER_EXPIRED（含 data.fulfilled） FAIL
+L2-5 订单详情操作记录出现「超时未支付自动取消」                     PASS
+L3-1 退票成功 + 金额自洽（票价=手续费+实退）                    PASS
+L3-2 ⭐退票后同座位同区间重新可售                            PASS
+L3-3 退票口径落库并回读（status/refundFee/档位原文/操作记录）     true
+L3-4 重复退票 → 409 BAD_STATUS                     PASS
+L4-0 改签候选（差价 = 新总额 − 原实付）                      PASS
+L4-1 目标车次同席别同区间的空座                             PASS
+L4-2 改签成功：状态保持已支付 + diff + 改签历史                PASS
+L4-3 ⭐原车次区间已释放（原座位重新可售）                        PASS
+L4-4 ⭐BUG-08 占用表里释放记录的状态词（后端应写「已改签」）           PASS 后端=已改签（前端不认识该状态 → BUG-08 成立）

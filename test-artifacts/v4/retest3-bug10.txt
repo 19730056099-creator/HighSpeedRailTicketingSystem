@@ -1,0 +1,17 @@
+✓ [REG-A6] 分段复用口径未被修坏（05A[0,1)占 / 05B[0,1)可买=与赵六[1,3)首尾相接 / 05B[0,2)拒 / 已退票 05C 可售）
+    实际：05A[0,1)off=true 05B[0,1)off=false 05B[0,2)off=true 05C[0,3)off=false
+
+--- 先造一笔已支付订单（G9，全程）并确认改签页正常 ---
+  无短途车次时：候选按钮 = 2 ，JS 错误 = 0
+✗ [BUG-10] ⭐新增短途车次后改签页：候选列出或给空/错误态，不能白屏（首轮无此问题）
+    实际：候选按钮 2 → 0；空/错误块=false；页面文本长度=78；JS 错误 1 条：TypeError: Cannot read properties of undefined (reading 'arr')
+  改签页文本： 铁 | 高铁购票系统 | 查票 | 我的订单 | 候补 | 常用乘车人 | 乘客 | 张晓 | 退出登录 | 改签：选择新车次 | ← 返回我的订单 | 界面数据均为课程演示数据 | 演示开关（开发模式）
+✓ [BUG-10b] 改签候选列表不应出现"跑不到该区间"的车次
+    实际：
+✓ [REG-TIMEOUT] 支付超时自动取消 + 重新下单出口（未支付单）
+    实际：订单已超时取消
+✓ [REG-RELEASE] 超时后区间释放：05A 重新可买
+    实际：free=true
+
+--- 汇总：4/5 通过，控制台/请求异常 1 条 ---
+PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')

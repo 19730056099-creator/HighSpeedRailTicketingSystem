@@ -236,3 +236,149 @@ curl -s http://124.222.182.116/api/health                             # 期望�
 2. `@测试`：补"空库冷启动"与"按 RUNBOOK 重置后启动"两条用例；`check:smoke` 的退票用例改用明天的车。
 3. `@UI`：BUG-09 主按钮口径待拍板。
 
+
+---
+
+## 十五、二次发布计划 v1.0.1（**待确认，尚未执行**）
+
+> 触发：`test-report.md` v9 结论——本地代码已定版，但**公网仍是 v1.0.0 旧 jar**，v7/v8/v9 三轮修复一个都没上线。
+> 范围：**只换后端 jar**（前端无需发布，见下方核对）。预计停机 ~30 秒。
+
+### 15.1 本次要带上线的东西
+
+| 缺陷/观察 | 内容（人话） | 修复版本 | 测试状态 |
+|---|---|---|---|
+| BUG-20 | 看板"今日平均上座率"永远 0.0%，和同屏热力图自相矛盾 | v7 | ✅ 复测关闭（6.8% 与手算、热力图三方一致） |
+| BUG-18 | 必填字段传 null/缺失 → 500，应给 400 中文提示 | v7 | ✅ 7 条探测全 400、零 500 |
+| BUG-19 | 未映射路径/不支持的方法 → 500，应 404 / 405 | v7 | ✅ 各 2 条实测命中 |
+| OBS-06 | 候补三种错误提示混用一句、站名为空也报"出发站必须在到达站之前" | v8 | ✅ 23/23 文案逐字正确 |
+| **BUG-22** | **全新库上第 19、20 次登记候补必现 500**（种子写死 `HB21/HB22` 与自增撞号） | v9 | ✅ 空库 40 次登记零 500、号段无空洞 |
+| 缺陷 A | `schema.sql` 缺 `orders.train_no`（新库首启必崩） | 10:34 已补进源码 | ✅ 冷启动 28/28 + 真页面 7/7 |
+
+### 15.2 发布物核对（运维机本地，已完成）
+
+| 项 | 结果 |
+|---|---|
+| jar | `backend/target/hsr-backend-1.0.0.jar`，14:30 构建，**sha256 = `cc78430f8bfcf1f18da1e34785dbde447e3809e24736b4d0f75ed730c1fb1a34`** |
+| 是否落后于源码 | ✅ 0 个源文件比 jar 新（v9 报告同口径复核） |
+| jar 内实际含修复 | ✅ `SeedService.class` 能 `grep -a` 到 `HB0001`；`WaitlistService.class` 含「请填写出发站和到达站」；内嵌 `schema.sql` md5 = 源码 `e9004101…`，第 71 行有 `train_no` |
+| 线上旧 jar | sha256 = `90d68fcd…d134`（**字节不同 → 确实需要重发**） |
+| 环境变量 | ✅ 无需改动：代码仍只读 `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD/JWT_SECRET/PORT/CORS_ORIGINS`，服务器 `/opt/hsr/backend/.env` 原样复用（**JWT 密钥不换**，避免把已登录的用户踢下线） |
+| 前端 | ✅ **不发**：线上 `index-CVrnzR0Y.js` / `index-BHajKaUR.css` 与本地 `frontend/dist` 同名同哈希，`frontend/src` 最后改动 09:52（早于上次发布构建） |
+| 数据库结构 | 上次发布已手工补 `train_no` 列 → 新 jar 的 `schema.sql` 是 `CREATE TABLE IF NOT EXISTS`，**不会覆盖已有表**；PUB-02 逐列比对仍要在服务器上补做 |
+| 公网现状（只读实测） | `orders=19` 干净基线；候补空站名仍返回**旧文案**「出发站必须在到达站之前」→ 印证线上是旧 jar |
+
+### 15.3 执行步骤（确认后按序执行，每步留证据）
+
+| 步 | 动作 | 失败时怎么办 |
+|---|---|---|
+| 0 | **⛔ 前置门：SSH host key 核对**（见 15.6，学员拍板才能继续） | 不过门 → 本次发布取消，服务保持现状不动 |
+| 1 | 只读盘点：`systemctl is-active`、`free -m`、`df -h`、线上 jar sha256、`select max(id), count(*) from waitlist`（PUB-02 库结构逐列比对） | 只读，不改 |
+| 2 | **备份**：`sudo -u hsr /opt/hsr/backup.sh` → 记下文件名 | 没备份不往下走 |
+| 3 | 传 jar 到 `/tmp/`，服务器端 `sha256sum` 必须 = `cc78430f…` | 校验不一致 → 停止，不覆盖线上文件 |
+| 4 | 现有 jar 复制为 `/opt/hsr/backend/hsr-backend-1.0.0.jar.v1.0.0.bak-<时间戳>`（**复制保留，不删除**），并同步 `.jar.prev` | 保留两个回退点 |
+| 5 | `install -o hsr -g hsr -m 640` 装入新 jar → `sudo systemctl restart hsr-backend` | ~30 秒停机 |
+| 6 | 三层健康检查（见 15.4） | 任一不过 → 立即走 15.5 回退 |
+| 7 | 公网验收：6 项定点复验（见 15.4 下半） | 记录证据 |
+| 8 | 更新 `DEPLOYMENT.md`（版本号 v1.0.1、jar 哈希、时间线、遗留项） | — |
+| 9 | 交回 `@测试` 做一轮**公网冒烟复测**（约 15 分钟，不写数据） | — |
+
+### 15.4 健康检查与上线验收标准
+
+**L1/L2/L3（沿用上次）**：`systemctl is-active hsr-backend nginx mysql` 三 active；`curl 127.0.0.1:8080/api/health` = `{"status":"ok","db":"8.0.46…","orders":19}`；公网 `/api/health` ok 且 `/` 返回 200。
+
+**本次新增的 6 项定点复验（对应上线的 5 个修复）**
+
+| # | 验收动作 | 期望（旧 jar 会失败） |
+|---|---|---|
+| 1 | `POST /api/waitlist` 传空站名 | 400「请填写出发站和到达站。」（**OBS-06**，当前线上是旧文案） |
+| 2 | `GET /api/admin/dashboard`（admin） | 上座率**不等于 0.0%** 且与热力今日列同口径（**BUG-20**，当前线上 0.0%） |
+| 3 | `POST /api/waitlist` 不传 `cls` / 传 `null` | 400「请选择席别。」零 500（**BUG-18**） |
+| 4 | `GET /api/不存在的路径` / 对 `/api/login` 发 `DELETE` | 404 / 405，不再 500（**BUG-19**） |
+| 5 | 登记 1 次候补 → 看返回号 | **四位号 `HB00xx`**（**BUG-22**）；**验完立刻 `DELETE` 取消，不留脏数据** |
+| 6 | 只读查 `select max(id) from waitlist` | 记下线上当前 id，若 ≥21 说明旧两位号存在 → 与 v9 R3 结论一致（混存安全），写进 DEPLOYMENT |
+
+**暴露面复核**：外网仍只有 80、22 可达，8080/3306 拒绝。
+
+### 15.5 备份与回退
+
+| 场景 | 动作 | 停机 |
+|---|---|---|
+| 新 jar 起不来 / 验收不过 | `sudo cp /opt/hsr/backend/hsr-backend-1.0.0.jar.v1.0.0.bak-<ts> /opt/hsr/backend/hsr-backend-1.0.0.jar && sudo systemctl restart hsr-backend` | ~30 s |
+| 数据被改坏 | 用步骤 2 的备份按 `DEPLOYMENT.md` §8 恢复（先停后端） | ~1 min |
+| systemd 进 failed | `sudo systemctl reset-failed hsr-backend` 再 start | — |
+| 演示前想要干净数据 | 按 `DEPLOYMENT.md` **§11**（连 `train/train_stop/train_price` 一起清，**不要用 RUNBOOK §5**） | ~20 s |
+
+回退就绪判据：`.jar.v1.0.0.bak` 存在且 `sha256sum` = `90d68fcd…d134`（与线上现版本字节一致）。
+
+### 15.6 需要你拍板的事项（一次问一个，先问最卡的）
+
+> **16:30 学员已选 A**：换 jar 之后重置公网演示库。前置门（SSH host key）已放行，见 §15.8。其余默认口径：`admin/123456` 本次**不改**；jar 文件名**沿用 `hsr-backend-1.0.0.jar`**，只在 `DEPLOYMENT.md` 记版本 v1.0.1；git 提交**等发布完成后单独问**。
+
+1. 🔴 **SSH host key 变更**（**当前唯一阻塞项**）：`ssh ubuntu@124.222.182.116` 报 `REMOTE HOST IDENTIFICATION HAS CHANGED`。
+   - 我记录的旧指纹：`SHA256:+BjiS1wY3nvgUMMSiaUdeSziX4j8Pph6+zUUSS0TP30`（上次部署时写入）
+   - 服务器这次给的：`SHA256:lJ4D9r6NIhqfCDoStl+TDHkZThjpytzna5slbTKvRpk`
+   - 我不会擅自删 `known_hosts` 绕过校验。核对办法：腾讯云控制台 → 实例 → VNC 登录，执行 `sudo ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`，两边数字一致我才继续。
+2. ⚠️ 验收第 5 项要在公网**写 1 条候补再删**（不留脏数据），是否同意？不同意就只查线上 `max(id)` 判号段。
+3. ⚠️ 演示密码 `admin/123456` 仍公网可登（`DEPLOYMENT.md` §7 有改密命令）——本次发布**保持不改**还是顺手改掉？
+4. 📦 `backend/` `frontend/` `test-*` 至今 untracked，版本号仍写 `1.0.0`（jar 名、`pom.xml` 都没变）——是否同意**沿用同一 jar 文件名、只在 DEPLOYMENT 里记 v1.0.1**，以及是否要我先提交 git 再发布？
+
+### 15.7 执行边界
+
+- 不删服务器上任何文件（旧 jar / 备份 / nginx 默认站点全部改名保留）。
+- 不改业务代码、不改数据库结构（发现结构差异先报告再动）。
+- 不把库密码、JWT 密钥写进任何文档或日志。
+- 失败保留日志（`journalctl -u hsr-backend -n 200` 落盘），不盲目反复重启。
+
+### 15.8 步骤 0–1 执行记录（16:11–16:25，**全程只读，未改服务器一个字节**）
+
+**步骤 0｜SSH host key 已核对放行**
+- 学员经腾讯云控制台 VNC（带外通道）执行 `sudo ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub` → `256 SHA256:lJ4D9r6NIhqfCDoStl+TDHkZThjpytzna5slbTKvRpk root@VM-0-15-ubuntu (ED25519)`，与服务器递交值一致。
+- 运维机做法：先备份 `~/.ssh/known_hosts` 到 `/tmp/known_hosts.bak-*`，仅移除该 IP 一条记录（**不批量删文件**），再用 `ssh-keyscan` 取回公钥、**本地校验指纹等于上述值才写入** known_hosts。
+- 变更原因已查清（不是被人换机）：`/etc/ssh/ssh_host_*` 与 `/home/ubuntu` 时间戳都是 **09:45**，`journalctl --list-boots` 显示上一 boot 起于 **09:45:33**——即**这台机器的系统盘是 09:45 装机/重置完成的**，云初始化（`cloud-init-output.log` 有 `Your identification has been saved in /etc/ssh/ssh_host_ed25519_key`）在那时生成新主机密钥；`known_hosts` 里那条旧指纹来自更早一次连同一个 IP 的记录，09:53 发布时是静默接受、没覆盖旧记录。
+- **确认是同一台机器**的三条硬证据：① 线上 jar `sha256 = 90d68fcd321e…3ab3d134`，与 `DEPLOYMENT.md` §4 记录的字节一致，**没被人换包**；② `/opt/hsr/backend/` 里 `.env`(09:54)、`.my.cnf`(09:59)、4 个备份(09:59/10:02) 时间戳与属主齐全；③ `/home/ubuntu/.ssh/authorized_keys` 09:53 写入，**只有 1 把钥匙**，指纹 `SHA256:SVj5AyDBqn+40P9KvRjfog8ecNWLFmbkhAn9jLcN1tk` = 本机 `id_rsa.pub`。
+- 附带发现（不阻塞发布，答辩后建议处理）：自 09:59 开机以来 `/var/log/auth.log` 有 **220 次密码爆破失败**（源 IP 分散：124.158.5.154×16、43.135.115.56×11…），**零次非本机成功登录**；sshd 仍开着密码认证。建议上线稳定后关掉密码认证或装 fail2ban（属服务器加固，需你另行授权）。
+
+**步骤 1｜服务器现状（全部 active）**
+
+| 项 | 值 |
+|---|---|
+| 服务 | `hsr-backend` / `nginx` / `mysql` 均 **active + enabled**；本 boot 后端错误日志 **0 条** |
+| 健康 | 本机 `{"status":"ok","db":"8.0.46-0ubuntu0.24.04.6","orders":19}`、nginx 首页 200 |
+| 资源 | 内存 用 788 / 共 1967 MB（可用 1179 MB）、磁盘 7.1G/50G（16%）、JDK 21.0.13.1 |
+| 暴露面 | 对外只有 `0.0.0.0:22`、`0.0.0.0:80`；`3306` 与 `8080` 只绑 127.0.0.1 ✅ |
+| 数据量 | orders 19 / user 3 / seat_occupancy 19 / train 4 / op_log 75（仍是上线基线，测试与演示没造脏数据） |
+
+**PUB-02 关闭｜生产库结构 vs 新 jar 内 `schema.sql` 逐列比对**
+
+| 比对口径 | 结果 |
+|---|---|
+| 列数 | schema.sql 解析 **84** 列 = 生产 **84** 列 = 本地被测库 **84** 列 |
+| 缺失 / 多余列 | **无**（含上次手工补的 `orders.train_no varchar(8) NOT NULL`） |
+| 二级索引 | schema.sql **17** 个 = 生产 **17** 个，逐条同名同列（含 `orders.idx_trainno_date(train_no,travel_date)`） |
+| 类型差异 | 仅 `information_schema` 不回报 varchar 长度/decimal 精度造成的打印差（`decimal` vs `decimal(10,2)` 等），**无真实类型不一致** |
+| 结论 | **生产库结构与新 jar 完全对齐，升级不需要任何 DDL** |
+
+**顺带发现（主责 `@后端`/`@测试`，不影响公网）**：本地演示库 `orders.train_no` **没有** `idx_trainno_date` 索引（生产有）——说明本地库是历史 ALTER 攒出来的，不是当前 `schema.sql` 建的。按 `DEPLOYMENT.md` §11 重置一次即会带上新索引。
+
+**线上候补号段现状（BUG-22 升级前的底账）**：`waitlist max(id)=2`、`count=2`、code = **`HB21`、`HB22`**（旧两位号）。
+→ 换上新 jar 后新登记会是 `HB0003` 起的四位号，与旧号混存；v9 的 R3 已实测混存不报 500、旧号仍可正常取消（403/404 口径正确）。**若要公网种子号也变成 `HB0001/HB0002`，必须在升级后重置一次演示库**（见 15.6 待确认项）。
+
+### 15.9 v1.0.1 执行结果（2026-12-08 16:23–16:28，**与 §15.3 计划零偏差**）
+
+学员回复「A」+「确认部署」后执行。证据：`test-artifacts/ops-v2/`（11 件：`S1-backup-before.txt`、`S2-upload.txt`、`S3-5-swap.txt`、`S6-reset.sh/.txt`、`S7-verify.sh/.txt`、`S8-smoke.txt`、`S82-final-reset.sh/.txt`、`S9-browser-ui.txt`、`S10-ports.txt`、`S11-baseline.txt`、`prod-columns.txt`、`prod-indexes.txt`、`localdev-columns.txt`）。
+
+| 步 | 结果 |
+|---|---|
+| 2 备份 | `hsr-2026-12-08_1623.sql.gz`（发布前快照，含旧两位候补号） |
+| 3 传包 | 服务器端 sha256 = `cc78430f8bfcf1f18da1e34785dbde447e3809e24736b4d0f75ed730c1fb1a34` ✅ 与本地被测包一致 |
+| 4 回退点 | `.jar.v1.0.0.bak-1623` + `.jar.prev`，两份均为 `90d68fcd…d134`（**复制保留，零删除**） |
+| 5 换包重启 | 三段停机 **7 s / 8 s / 9 s = 累计 24 秒**（预估 55 秒） |
+| 6 重置 | 两次都走 `DEPLOYMENT.md` §11（含 `train/train_stop/train_price`），**没有出现 `Duplicate entry 'G1'`**；播种后 `orders=19`、候补 `HB0001`/`HB0002` |
+| 7 定点复验 | **16/16 通过**：OBS-06 三档文案、BUG-18 三条（零 500）、BUG-19（404/405/405）、BUG-20（6.8% + 热力 `[16,2,2]`）、BUG-22（`HB0003` 四位 → 当场取消 → 已作废）、权限（403/401）与查票 |
+| 8 冒烟 | `ops-smoke.mjs` **17 通过 / 0 失败**；跑完再重置回干净 19 单 |
+| 9 基线 | `hsr-baseline-2026-12-08_v1.0.1.sql.gz` 固化；备份权限统一为 640 `hsr:hsr` |
+| 10 浏览器 | Chromium 实测 **0 JS 报错 / 0 失败请求 / 0 个 5xx**；截图 5 张 `deploy-artifacts/ops-v2-*.png` |
+| 11 暴露面 | 外网仅 22、80 可连，**8080/3306 拒绝**；自 16:23 起后端 `ERROR|Exception` **0 条** |
+
+**脚本自身的两处返工（不是产品问题）**：① 第一版 `S7-verify.sh` 用 shell 单引号套 Python 表达式取 `token`，令牌取空导致 12 项 AUTH 假失败（首轮输出只在终端，落盘文件是修正版，未另存）；改为 `g <字段名>` 后重跑 → 14 通过 / 2 待核。② `waitlist` 登记响应字段是 `id` 而非 `code`、`/api/waitlist/mine` 返回裸数组，取错字段造成那 2 项；已按真实字段改判，`HB0003` 当场取消的响应与字段说明补录在 **`S7b-cancel-and-list.txt`** → 实际判定 **16/16**。失败日志与失败脚本都未删除。

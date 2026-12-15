@@ -1,0 +1,52 @@
+
+### L1-1 下单（干净日期） → PASS
+    id=HT20261208011423 seat=06A amount=662.5 expire窗口=30分钟
+
+### L6 新订单 departAt=时刻表（BUG-17 修复） → PASS
+    G1 时刻表 dep=08:00，订单 departAt=2026/12/28 08:00:00
+
+### L1-2 支付 → PASS
+    HTTP 200
+
+### L1-3 退票报价（档位/手续费/实退/hours） → PASS
+    {"rate":0,"fee":0,"back":662.5,"hours":"477.0","label":"距开车 8 天以上，免手续费"}
+
+### L1-4 退票成功落库 → PASS
+    {"fee":0,"back":662.5,"tier":"距开车 8 天以上，免手续费"}
+
+### L1-5 ⭐退票后同座位同区间他人可再买 → PASS
+    HTTP 200 id=HT20261208011523 
+
+### L2-1 改签候选（差价=新总额−原实付） → PASS
+    [{"no":"G9","price":675,"diff":12.5},{"no":"D3","price":546,"diff":-116.5}]
+
+### L2-2 改签成功（状态保持已支付） → PASS
+    G1→G9 seat=07A diff=12.5 HTTP 200
+
+### L2-3 ⭐原区间灰线 status=已改签（BUG-08 后端口径） → PASS
+    {"s":0,"e":3,"by":"张*","order":"1623","orderId":"HT20261208011623","status":"已改签"}
+
+### L2-4 ⭐灰线 by=脱敏姓名（BUG-15 修复） → PASS
+    by="张*"（期望 张* 形式）
+
+### L2-5 改签后原座位原区间重新可售 → PASS
+    07A free=true
+
+### L3-1 登记候补 → PASS
+    id=HB15 pos=2
+
+### L3-2 占座方退票（触发兑现） → PASS
+    seat=10A [0,2) fee=0 fulfilled=[{"wl":{"id":"HB15","owner":"passenger","from":"北京","to":"南京","date":"2026-12-28","cls":"二等座","deadline":1798473540000,"created":1796698831338,"status":"已兑现","orderId":"HT20261208011823","pos":null},"order":{"id":"HT20261208011823","user":null,"trainNo":"G1","cls":"二等座","seats":["05A"],"a":0,"b":2,"fromName":"北京","toName":"南京","status":"待支付","departAt":1798416000000,"createdAt":1796698831377,"expireAt":1796700631377,"amount":443.5,"pax":["张晓"],"paxIds":["4"],"refundFee":null,"refundTierLabel":null,"rebook":null,"ops":[{"at":1796698831377,"text":"候补兑现，系统自动生成订单"}],"paxDetails":null}}]
+
+### L3-3 ⭐≤45s 自动兑现并回填订单号 → PASS
+    {"st":"已兑现","order":"HT20261208011823"}
+
+### L3-4 兑现单支付成功（F7 闭环） → PASS
+    HTTP 200 已支付 amount=443.5
+
+### L7 旧改签记录（v3 遗留 id=14）by 现状 → INFO 仍空串（旧数据残留，新记录已带姓名，见 L2-4）
+    {"s":0,"e":3,"by":"","order":"0323","orderId":"HT202612070323","status":"已改签"}
+
+---- 汇总 ----
+PASS 15 / FAIL 0 / INFO 1
+本轮创建订单：HT20261208011423, HT20261208011523, HT20261208011623, HT20261208011723, HT20261208011823

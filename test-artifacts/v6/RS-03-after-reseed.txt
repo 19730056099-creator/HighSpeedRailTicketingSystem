@@ -1,0 +1,6 @@
+orders	19
+train	4
+user	3
+seat_occupancy	19
+waitlist	2
+op_log	42

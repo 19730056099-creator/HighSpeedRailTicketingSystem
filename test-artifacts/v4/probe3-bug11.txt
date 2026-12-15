@@ -1,0 +1,20 @@
+
+### R0 基线：HT202612070423 的改签候选（未加 ZP6191） → PASS
+    HTTP 200 alts=G1,G9
+
+### R0-1 临时新增 2 站车次 ZP6191 → PASS（稍后用 SQL 删除）
+    HTTP 200 
+
+### R1 GET /api/trains/search 北京→上海（查票，全程区间） → FAIL 500 INTERNAL ← BUG-11 路径①坐实
+    HTTP 500 INTERNAL 车次=(无)
+
+### R2 GET /api/orders/{id}/rebook-options（订单区间 [0,2)，车次只有 1 段） → FAIL 500 INTERNAL ← BUG-11 路径③坐实
+    HTTP 500 INTERNAL 服务暂时不可用，请稍后重试。
+
+### R3 POST /api/orders/{id}/rebook 到跑不到的车次 → FAIL 500 INTERNAL ← BUG-11 路径④坐实（应 400 BAD_ORDER）
+    HTTP 500 INTERNAL 服务暂时不可用，请稍后重试。
+
+### R4 越权/越界尝试后订单未被改坏 → PASS 仍 D3/已支付
+    status=已支付 train=D3 amount=366 rebook=null
+
+请把临时车次 ZP6191 删掉：见报告「测试数据清理」一节给出的 SQL。

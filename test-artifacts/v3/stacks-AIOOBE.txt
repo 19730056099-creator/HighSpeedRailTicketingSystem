@@ -1,0 +1,71 @@
+---- 堆栈（BUG-11）@ 行 1966 ----
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[classes/:na]
+	at com.hsr.service.TrainService.buildItem(TrainService.java:113) ~[classes/:na]
+	at com.hsr.service.TrainService.search(TrainService.java:45) ~[classes/:na]
+	at com.hsr.controller.TrainController.search(TrainController.java:28) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar:6.2.19]
+
+---- 堆栈（BUG-11）@ 行 2022 ----
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[classes/:na]
+	at com.hsr.service.TrainService.buildItem(TrainService.java:113) ~[classes/:na]
+	at com.hsr.service.TrainService.search(TrainService.java:45) ~[classes/:na]
+	at com.hsr.controller.TrainController.search(TrainController.java:28) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar:6.2.19]
+
+---- 堆栈（BUG-11）@ 行 2078 ----
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[classes/:na]
+	at com.hsr.service.TrainService.buildItem(TrainService.java:113) ~[classes/:na]
+	at com.hsr.service.TrainService.search(TrainService.java:45) ~[classes/:na]
+	at com.hsr.controller.TrainController.search(TrainController.java:28) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar:6.2.19]
+
+---- 堆栈（BUG-11）@ 行 2241 ----
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[classes/:na]
+	at com.hsr.service.TrainService.buildItem(TrainService.java:113) ~[classes/:na]
+	at com.hsr.service.TrainService.search(TrainService.java:45) ~[classes/:na]
+	at com.hsr.controller.TrainController.search(TrainController.java:28) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar:6.2.19]
+
+---- 堆栈（BUG-11）@ 行 2297 ----
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[classes/:na]
+	at com.hsr.service.RebookService.options(RebookService.java:68) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360) ~[spring-aop-6.2.19.jar:6.2.19]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:724) ~[spring-aop-6.2.19.jar:6.2.19]
+	at com.hsr.service.RebookService$$SpringCGLIB$$0.options(<generated>) ~[classes/:na]
+	at com.hsr.controller.OrderController.rebookOptions(OrderController.java:72) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+
+---- 堆栈（BUG-11）@ 行 2357 ----
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[classes/:na]
+	at com.hsr.service.RebookService.rebook(RebookService.java:132) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:360) ~[spring-aop-6.2.19.jar:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.2.19.jar:6.2.19]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.2.19.jar:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380) ~[spring-tx-6.2.19.jar:6.2.19]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.2.19.jar:6.2.19]

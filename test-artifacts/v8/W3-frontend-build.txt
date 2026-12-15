@@ -1,0 +1,4 @@
+dist/assets/OrdersView-Bcq_4rew.js            9.97 kB │ gzip:  4.10 kB
+dist/assets/ConfirmView-C4vUXPHT.js          13.21 kB │ gzip:  5.26 kB
+dist/assets/index-CVrnzR0Y.js               109.20 kB │ gzip: 42.62 kB
+✓ built in 687ms

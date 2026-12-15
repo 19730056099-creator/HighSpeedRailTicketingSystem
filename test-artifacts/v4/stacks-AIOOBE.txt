@@ -1,0 +1,11 @@
+2026-12-07T23:09:52.268+08:00 ERROR 5599 --- [hsr-backend] [nio-8080-exec-3] com.hsr.common.GlobalExceptionHandler    : 服务内部错误
+
+java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+	at com.hsr.rules.Rules.priceOf(Rules.java:48) ~[!/:1.0.0]
+	at com.hsr.service.TrainService.buildItem(TrainService.java:113) ~[!/:1.0.0]
+	at com.hsr.service.TrainService.search(TrainService.java:45) ~[!/:1.0.0]
+	at com.hsr.controller.TrainController.search(TrainController.java:28) ~[!/:1.0.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar!/:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar!/:6.2.19]

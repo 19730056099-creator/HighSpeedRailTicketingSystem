@@ -1,0 +1,22 @@
+{
+  "name": "hsr-ticketing-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "高铁购票系统 · 正式前端（Vue 3 + Vite，第一版接本地演示数据）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check:rules": "node scripts/rules-check.mjs",
+    "check:smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "vite": "^6.3.5"
+  }
+}

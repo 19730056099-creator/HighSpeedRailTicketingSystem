@@ -1,0 +1,5 @@
+### 步骤2 上传新 jar 2026-12-08 16:23:33
+本地 sha256: cc78430f8bfcf1f18da1e34785dbde447e3809e24736b4d0f75ed730c1fb1a34
+scp 完成
+-rw-r--r-- 1 ubuntu ubuntu 29067054 Dec  8 16:23 /tmp/hsr-backend-1.0.0.new.jar
+cc78430f8bfcf1f18da1e34785dbde447e3809e24736b4d0f75ed730c1fb1a34  /tmp/hsr-backend-1.0.0.new.jar

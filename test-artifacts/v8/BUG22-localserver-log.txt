@@ -1,0 +1,27 @@
+# BUG-22 证据一：本地 8080（新 jar 13:29）应用日志中的两次撞号异常（13:55）
+55:### Error updating database.  Cause: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB21' for key 'waitlist.uk_code'
+60:### Cause: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB21' for key 'waitlist.uk_code'
+61:; Duplicate entry 'HB21' for key 'waitlist.uk_code'
+132:Caused by: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB21' for key 'waitlist.uk_code'
+154:### Error updating database.  Cause: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB22' for key 'waitlist.uk_code'
+159:### Cause: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB22' for key 'waitlist.uk_code'
+160:; Duplicate entry 'HB22' for key 'waitlist.uk_code'
+231:Caused by: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB22' for key 'waitlist.uk_code'
+
+# 关键栈（首次出现，含 SQL 与触发接口）
+org.springframework.dao.DuplicateKeyException: 
+### Error updating database.  Cause: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB21' for key 'waitlist.uk_code'
+### The error may exist in class path resource [mapper/WlMapper.xml]
+### The error may involve defaultParameterMap
+### The error occurred while setting parameters
+### SQL: UPDATE waitlist SET code = ? WHERE id = ?
+### Cause: java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'HB21' for key 'waitlist.uk_code'
+; Duplicate entry 'HB21' for key 'waitlist.uk_code'
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:254) ~[spring-jdbc-6.2.19.jar!/:6.2.19]
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:107) ~[spring-jdbc-6.2.19.jar!/:6.2.19]
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:95) ~[mybatis-spring-3.0.5.jar!/:3.0.5]
+	at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:347) ~[mybatis-spring-3.0.5.jar!/:3.0.5]
+	at jdk.proxy2/jdk.proxy2.$Proxy74.update(Unknown Source) ~[na:na]
+	at org.mybatis.spring.SqlSessionTemplate.update(SqlSessionTemplate.java:234) ~[mybatis-spring-3.0.5.jar!/:3.0.5]
+
+...（完整栈见 backend/backend-restart.log:54-132 与 153-231）

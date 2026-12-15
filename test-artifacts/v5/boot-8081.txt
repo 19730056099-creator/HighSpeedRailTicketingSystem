@@ -1,0 +1,30 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-08T00:36:36.155+08:00  INFO 25797 --- [hsr-backend] [           main] com.hsr.HsrApplication                   : Starting HsrApplication v1.0.0 using Java 21.0.13.1 with PID 25797 (/home/mengzhouyi/HighSpeedRailTicketingSystem/backend/target/hsr-backend-1.0.0.jar started by mengzhouyi in /home/mengzhouyi/HighSpeedRailTicketingSystem/backend)
+2026-12-08T00:36:36.156+08:00  INFO 25797 --- [hsr-backend] [           main] com.hsr.HsrApplication                   : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T00:36:36.820+08:00  INFO 25797 --- [hsr-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-08T00:36:36.828+08:00  INFO 25797 --- [hsr-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-08T00:36:36.829+08:00  INFO 25797 --- [hsr-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-08T00:36:36.843+08:00  INFO 25797 --- [hsr-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-08T00:36:36.844+08:00  INFO 25797 --- [hsr-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 651 ms
+2026-12-08T00:36:37.113+08:00  INFO 25797 --- [hsr-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-08T00:36:37.214+08:00  INFO 25797 --- [hsr-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@1bd8afc8
+2026-12-08T00:36:37.215+08:00  INFO 25797 --- [hsr-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-08T00:36:37.601+08:00  INFO 25797 --- [hsr-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-08T00:36:37.612+08:00  INFO 25797 --- [hsr-backend] [           main] com.hsr.HsrApplication                   : Started HsrApplication in 1.741 seconds (process running for 2.002)
+2026-12-08T00:36:37.644+08:00  INFO 25797 --- [hsr-backend] [           main] com.hsr.service.SeedService              : 检测到已有订单数据，跳过种子初始化
+2026-12-08T00:36:47.643+08:00  INFO 25797 --- [hsr-backend] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-08T00:36:47.643+08:00  INFO 25797 --- [hsr-backend] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-08T00:36:47.644+08:00  INFO 25797 --- [hsr-backend] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-08T00:36:58.737+08:00  INFO 25797 --- [hsr-backend] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-08T00:36:58.738+08:00  INFO 25797 --- [hsr-backend] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-08T00:36:58.741+08:00  INFO 25797 --- [hsr-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-08T00:36:58.744+08:00  INFO 25797 --- [hsr-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

@@ -1,0 +1,15 @@
+### 步骤7 补充证据（HB0003 当场取消，16:25 实测；命令在运维机执行）
+
+$ curl -X POST http://124.222.182.116/api/waitlist/HB0003/cancel  (passenger 令牌)
+{"id":"HB0003","owner":"passenger","from":"北京","to":"上海","date":"2027-01-08","cls":"二等座",
+ "deadline":1799337540000,"created":1796718332461,"status":"已作废","orderId":null,"pos":null}
+
+结论：新规则四位候补号 HB0003 可正常寻址并取消 -> 状态「已作废」，未留脏数据（随后 16:26 又整体重置过一次）。
+
+### 登记响应字段说明（避免下轮误判）
+POST /api/waitlist 返回体的候补号字段名是 **id**（值形如 "HB0003"），不是 code；
+GET  /api/waitlist/mine 返回的是 **裸数组**，不是 {list:[...]}。
+
+### 脚本返工记录（诚实留痕）
+S7-verify.sh 第一版用 shell 单引号套 Python 表达式取 token -> 令牌为空 -> 12 项 AUTH 假失败（首轮终端输出未单独落盘，落盘文件为修正版）。
+第二版（现存 S7-verify.txt）：14 通过 / 2 "失败"，其中 2 项均为字段名取错（见上），已用本文件补证 -> 实际判定 16/16。

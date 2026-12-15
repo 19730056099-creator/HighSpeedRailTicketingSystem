@@ -1,0 +1,2 @@
+e9004101f90d162990471ceed9779bf6  /tmp/jar-schema.sql
+e9004101f90d162990471ceed9779bf6  backend/src/main/resources/schema.sql

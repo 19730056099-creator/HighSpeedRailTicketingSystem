@@ -1,0 +1,85 @@
+/* 定点：改签后「原区间释放 / 新区间占用」+ 候补自动兑现为何没生效 */
+import { open, shot, text, BASE, check, dump } from './lib.mjs'
+const { ctx, page } = await open('dbg6')
+const wait = m => page.waitForTimeout(m)
+const T = async () => text(page)
+const plus = d => new Date(Date.now() + d * 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+
+await page.goto(BASE + '/login', { waitUntil: 'networkidle' })
+await page.evaluate(() => localStorage.removeItem('hsr-session'))
+await page.reload({ waitUntil: 'networkidle' })
+await page.locator('input[placeholder="请输入账号"]').fill('passenger')
+await page.locator('input[placeholder="请输入密码"]').fill('123456')
+await page.locator('button.btn.primary').last().click(); await wait(2000)
+
+async function book(train, date) {
+  await page.goto(BASE + '/search', { waitUntil: 'networkidle' }); await wait(600)
+  await page.locator('select').nth(0).selectOption({ label: '北京' })
+  await page.locator('select').nth(1).selectOption({ label: '上海' })
+  await page.locator('input[type=date]').first().fill(date)
+  await page.locator('button:has-text("查询")').click(); await wait(2200)
+  await page.locator('table tbody tr').filter({ hasText: train }).first().locator('button').first().click()
+  await wait(2000)
+  const s = (await page.locator('.seat:not(.off)').allInnerTexts())[0]
+  await page.locator('.seat').filter({ hasText: new RegExp('^' + s + '$') }).first().click(); await wait(400)
+  await page.locator('label.check:has-text("我已阅读") input').check(); await wait(400)
+  await page.locator('button.btn.primary').last().click(); await wait(2800)
+  return { id: (page.url().match(/\/pay\/(.+)$/) || [])[1], seat: s }
+}
+async function seatOff(train, date, seat) {
+  await page.goto(BASE + '/search', { waitUntil: 'networkidle' }); await wait(500)
+  await page.goto(`${BASE}/confirm?train=${train}&date=${date}&a=0&b=3`, { waitUntil: 'networkidle' }); await wait(2000)
+  return page.locator('.seat').filter({ hasText: new RegExp('^' + seat + '$') }).first().evaluate(e => e.className.includes('off')).catch(() => 'n/a')
+}
+
+/* ---- 改签释放 ---- */
+const D = plus(3)
+const r = await book('G9', D)
+console.log('G9 下单', r)
+await page.locator('button.btn.primary').last().click(); await wait(2600)
+const offBefore = await seatOff('G9', D, r.seat)
+await page.goto(`${BASE}/rebook/${r.id}`, { waitUntil: 'networkidle' }); await wait(2000)
+await page.locator('button:has-text("改签此车次")').first().click(); await wait(2200)
+const s2 = (await page.locator('.seat:not(.off)').allInnerTexts())[0]
+await page.locator('.seat').filter({ hasText: new RegExp('^' + s2 + '$') }).first().click(); await wait(400)
+await page.locator('label.check:has-text("我已阅读") input').check(); await wait(400)
+await page.locator('button:has-text("提交改签")').click(); await wait(1500)
+await page.locator('.modal button.btn.primary').last().click(); await wait(3000)
+console.log('改签后 URL:', page.url())
+const offAfterOld = await seatOff('G9', D, r.seat)
+const offNew = await seatOff('G1', D, s2)
+check('G3-5c2', `改签释放原车次区间：G9 ${r.seat} 由不可买(${offBefore})变可买`, offAfterOld === false, 'off=' + offAfterOld)
+check('G3-5d', `改签占用新车次区间：G1 ${s2} 不可买`, offNew === true, 'off=' + offNew)
+await shot(page, 'dbg-rebook-release')
+
+/* ---- 候补兑现 ---- */
+await page.goto(BASE + '/waitlist', { waitUntil: 'networkidle' }); await wait(1800)
+const wsel = page.locator('select')
+console.log('候补页 select 数 =', await wsel.count())
+for (let i = 0; i < await wsel.count(); i++) console.log('  sel', i, await wsel.nth(i).inputValue(), (await wsel.nth(i).locator('option').allInnerTexts()).slice(0, 6))
+const di = page.locator('input[type=date]')
+console.log('候补页 date 输入数 =', await di.count(), await Promise.all((await di.all()).map(async x => x.inputValue())))
+await wsel.nth(0).selectOption({ label: '北京' }).catch(e => console.log('sel0 err', e.message))
+await wsel.nth(1).selectOption({ label: '上海' }).catch(e => console.log('sel1 err', e.message))
+if (await di.count()) await di.last().fill(plus(6))
+const btns = await page.locator('button.btn').allInnerTexts()
+console.log('候补页按钮：', btns.filter(x => x.trim()))
+await page.locator('button.btn.primary').last().click(); await wait(2500)
+console.log('登记后文本：', (await T()).replace(/\n+/g, ' | ').match(/候补列表[\s\S]{0,400}/)?.[0])
+/* 打开演示面板 */
+await page.locator('button:has-text("演示开关（开发模式）")').click().catch(async e => { console.log('面板打开失败', e.message) })
+await wait(900)
+const demoBtns = await page.locator('[class*=demo] button, .demo button').allInnerTexts()
+console.log('演示面板按钮：', demoBtns)
+const fb = page.locator('button:has-text("模拟有人退票 → 候补兑现")')
+console.log('兑现按钮数 =', await fb.count())
+await fb.first().click().catch(e => console.log('点兑现失败', e.message))
+await wait(3000)
+console.log('点完 Toast/文本：', (await T()).replace(/\n+/g, ' | ').slice(-420))
+await page.goto(BASE + '/waitlist', { waitUntil: 'networkidle' }); await wait(2000)
+const t2 = await T()
+console.log('候补列表：', (t2.match(/候补列表[\s\S]{0,500}/) || [''])[0].replace(/\n/g, ' | '))
+check('G3-6b2', '候补自动兑现（演示开关触发）', /已兑现/.test(t2), '')
+await shot(page, 'dbg-waitlist-fulfill')
+dump('dbg6')
+await ctx.close()

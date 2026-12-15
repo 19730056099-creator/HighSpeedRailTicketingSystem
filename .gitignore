@@ -5,6 +5,11 @@ build/
 target/
 *.log
 
+# Playwright/Chromium 浏览器缓存目录
+.profile/
+.profile-v6/
+.ui-profile/
+
 # 环境变量与密钥（只提交 .env.example）
 .env
 .env.local

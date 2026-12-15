@@ -1,0 +1,10 @@
+op_log	49
+order_passenger	19
+orders	19
+passenger	3
+seat_occupancy	19
+train	4
+train_price	36
+train_stop	16
+user	3
+waitlist	2

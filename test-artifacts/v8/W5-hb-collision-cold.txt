@@ -1,0 +1,35 @@
+目标 http://127.0.0.1:8081 (临时冷启动库) ｜ 当前 waitlist 最大 id=3 ｜ 计划登记 26 次
+
+# 1 → HTTP 200  OK  HB04  「」
+# 2 → HTTP 200  OK  HB05  「」
+# 3 → HTTP 200  OK  HB06  「」
+# 4 → HTTP 200  OK  HB07  「」
+# 5 → HTTP 200  OK  HB08  「」
+# 6 → HTTP 200  OK  HB09  「」
+# 7 → HTTP 200  OK  HB10  「」
+# 8 → HTTP 200  OK  HB11  「」
+# 9 → HTTP 200  OK  HB12  「」
+#10 → HTTP 200  OK  HB13  「」
+#11 → HTTP 200  OK  HB14  「」
+#12 → HTTP 200  OK  HB15  「」
+#13 → HTTP 200  OK  HB16  「」
+#14 → HTTP 200  OK  HB17  「」
+#15 → HTTP 200  OK  HB18  「」
+#16 → HTTP 200  OK  HB19  「」
+#17 → HTTP 200  OK  HB20  「」
+#18 → HTTP 500  INTERNAL    「服务暂时不可用，请稍后重试。」
+#19 → HTTP 500  INTERNAL    「服务暂时不可用，请稍后重试。」
+#20 → HTTP 200  OK  HB23  「」
+#21 → HTTP 200  OK  HB24  「」
+#22 → HTTP 200  OK  HB25  「」
+#23 → HTTP 200  OK  HB26  「」
+#24 → HTTP 200  OK  HB27  「」
+#25 → HTTP 200  OK  HB28  「」
+#26 → HTTP 200  OK  HB29  「」
+
+---- 结论 ----
+登记尝试 26 次，成功 24，500 2 次（第 #18 / ##19 次）
+自增 id 从 3 涨到 29（失败的两次也把 id 烧掉了）
+库里候补号（前 30）：HB21,HB22,HB03,HB04,HB05,HB06,HB07,HB08,HB09,HB10,HB11,HB12,HB13,HB14,HB15,HB16,HB17,HB18,HB19,HB20,HB23,HB24,HB25,HB26,HB27,HB28,HB29
+种子占用的号（id<=2）：1=HB21,2=HB22
+撞号判定：FAIL —— 复现成功，500 出现在 id=18,19

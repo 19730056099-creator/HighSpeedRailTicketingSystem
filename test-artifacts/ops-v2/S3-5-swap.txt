@@ -1,0 +1,21 @@
+### 步骤3-5 保留旧包→装入→重启→健康检查 2026-12-08 16:23:43
+--- 回退点 ---
+-rw-r----- 1 hsr  hsr  29066421 2026-12-08 09:54 hsr-backend-1.0.0.jar
+-rw-r----- 1 hsr  hsr  29066421 2026-12-08 09:54 hsr-backend-1.0.0.jar.prev
+-rw-r----- 1 hsr  hsr  29066421 2026-12-08 09:54 hsr-backend-1.0.0.jar.v1.0.0.bak-1623
+回退点指纹: 90d68fcd321e13b23a0d3294e11e22c7fdc9fa853b384f19046693143ab3d134
+新包指纹: cc78430f8bfcf1f18da1e34785dbde447e3809e24736b4d0f75ed730c1fb1a34
+恢复耗时 7 秒
+--- L1 进程/端口 ---
+active active active 
+0.0.0.0:80
+[::ffff:127.0.0.1]:8080
+[::]:80
+--- L2 本机健康 ---
+{"status":"ok","db":"8.0.46-0ubuntu0.24.04.6","orders":19}
+--- L3 公网 ---
+{"status":"ok","db":"8.0.46-0ubuntu0.24.04.6","orders":19}
+公网首页:200
+--- 启动日志 ---
+2026-12-08T16:23:46+08:00 VM-0-15-ubuntu systemd[1]: Started hsr-backend.service - HSR Ticketing Backend (Spring Boot).
+2026-12-08T16:23:52+08:00 VM-0-15-ubuntu hsr-backend[92228]: 2026-12-08T16:23:52.118+08:00  INFO 92228 --- [hsr-backend] [           main] com.hsr.HsrApplication                   : Started HsrApplication in 5.156 seconds (process running for 6.013)

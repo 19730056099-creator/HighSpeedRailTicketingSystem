@@ -1,0 +1,3 @@
+keys: ['kpis', 'heat', 'top', 'todayOrders']
+线上 KPI 上座率: []
+线上 今日热力列: [['G1', 18], ['G9', 2], ['D3', 2]]

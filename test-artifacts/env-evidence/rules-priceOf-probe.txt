@@ -1,0 +1,9 @@
+[1] 查询 北京→上海 (a=0,b=3) 时对该车次算价：
+    ✗ 抛出 java.lang.ArrayIndexOutOfBoundsException -> 接口 500 INTERNAL
+[2] 改签：原单区间 a=0,b=3，改到只停 2 站的车次（同一条 priceOf 调用路径）：
+    ✗ 抛出 java.lang.ArrayIndexOutOfBoundsException
+[3] 只少 1 段（a=0,b=2）也越界：
+    ✗ 抛出 java.lang.ArrayIndexOutOfBoundsException
+[4] 正好覆盖（a=0,b=1）正常： 100.0
+[5] 冲突判定不受影响，仍按 [a,b)：[0,1) vs [1,2) = false ; [0,1) vs [0,2) = true
+jshell> 

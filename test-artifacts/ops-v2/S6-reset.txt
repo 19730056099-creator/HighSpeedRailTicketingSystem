@@ -1,0 +1,22 @@
+开始重置: 2026-12-08 16:24:09
+--- 6.1 停后端，避免清库瞬间有写入 ---
+is-active: inactive  耗时 0 秒
+--- 6.2 清空 10 张业务表（含 train / train_stop / train_price）---
+truncate exit=0
+--- 6.3 确认已空 ---
+bash: line 23: user: command not found
+ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '),' op_log=',(select count(*) from op_log))' at line 1
+--- 6.4 启动后端，等 SeedService 自动重播 ---
+播种完成，停机合计 8 秒
+health: {"status":"ok","db":"8.0.46-0ubuntu0.24.04.6","orders":19}
+--- 6.5 播种日志 ---
+2026-12-08T16:24:10+08:00 VM-0-15-ubuntu systemd[1]: Started hsr-backend.service - HSR Ticketing Backend (Spring Boot).
+2026-12-08T16:24:16+08:00 VM-0-15-ubuntu hsr-backend[92485]: 2026-12-08T16:24:16.798+08:00  INFO 92485 --- [hsr-backend] [           main] com.hsr.HsrApplication                   : Started HsrApplication in 5.504 seconds (process running for 6.279)
+2026-12-08T16:24:16+08:00 VM-0-15-ubuntu hsr-backend[92485]: 2026-12-08T16:24:16.873+08:00  INFO 92485 --- [hsr-backend] [           main] com.hsr.service.SeedService              : 开始写入课程演示种子数据 ...
+2026-12-08T16:24:17+08:00 VM-0-15-ubuntu hsr-backend[92485]: 2026-12-08T16:24:17.550+08:00  INFO 92485 --- [hsr-backend] [           main] com.hsr.service.SeedService              : 种子数据完成：3 个演示账号（passenger/admin/other，密码 123456）+ 19 笔订单 + 2 条候补
+--- 6.6 库内种子复核（候补号应为 HB0001/HB0002）---
+bash: line 36: user: command not found
+候补: max(id)=2 count=2 codes=HB0001,HB0002
+订单状态: 已乘车=1 / 已取消=1 / 已支付=14 / 已退票=2 / 待支付=1
+ERROR 1064 (42000) at line 4: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '),' 车次=',(select group_concat(no order by id) from train),' 占用=',(select' at line 1
+结束时间: 2026-12-08 16:24:17

@@ -1,0 +1,20 @@
+
+### R0 基线：HT202612070423 的改签候选（未加 ZP1206） → PASS
+    HTTP 200 alts=G1,G9
+
+### R0-1 临时新增 2 站车次 ZP1206 → PASS（稍后用 SQL 删除）
+    HTTP 200 
+
+### R1 GET /api/trains/search 北京→上海（查票，全程区间） → PASS
+    HTTP 200  车次=G1,G9,D3
+
+### R2 GET /api/orders/{id}/rebook-options（订单区间 [0,2)，车次只有 1 段） → PASS alts=G1,G9（说明被过滤或恰好没踩）
+    HTTP 200  
+
+### R3 POST /api/orders/{id}/rebook 到跑不到的车次 → PASS 400 拦住
+    HTTP 400 BAD_ORDER 新车次 ZP1206 不覆盖您的乘车区间（北京→南京），无法改签。
+
+### R4 越权/越界尝试后订单未被改坏 → PASS 仍 D3/已支付
+    status=已支付 train=D3 amount=366 rebook=null
+
+请把临时车次 ZP1206 删掉：见报告「测试数据清理」一节给出的 SQL。

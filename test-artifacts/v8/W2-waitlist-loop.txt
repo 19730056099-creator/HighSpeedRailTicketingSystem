@@ -1,0 +1,62 @@
+目标 http://localhost:8080 ｜ 候补日期 2026-12-22（干净）｜ 区间 北京→南京 二等座（G1 的 [0,2)）｜ 账号前缀 t1796709471
+
+### W2-01 三人依次登记候补 → pos 严格 1/2/3（FIFO 的依据） → FAIL
+    HB25=pos4 HB26=pos5 HB27=pos6（HTTP 200/200/200）
+
+### W2-02 占座→支付→退票（制造"区间释放"） → PASS
+    seat=05A 订单=HT20261208012823 HTTP 200 退票响应 fulfilled=[{"wl":{"id":"HB25","owner":"t1796709471a","from":"北京","to":"南京","date":"2026-12-22","cls":"二等座","deadline":1797955140000,"created":1796709471314,"status":"已兑现","orderId":"HT20261208012923","pos":null},"order":{"id":"HT20261208012923","user":null,"trainNo":"G1","cls":"二等座","seats":["05A"],"a":0,"b":2,"fromName":"北京","toName":"南京","status":"待支付","departAt":1797897600000,"createdAt":1796709471401,"expireAt":1796711271401,"amount":443.5,"pax":["t1796709471a"],"paxIds":[null],"refundFee":null,"refundTierLabel":null,"rebook":null,"ops":[{"at":1796709471401,"text":"候补兑现，系统自动生成订单"}],"paxDetails":null}},{"wl":{"id":"HB26","owner":"t1796709471b","from":"北京","to":"南京","date":"2026-12-22","cls":"二等座","deadline":1797955140000,"created":1796709471327,"status":"已兑现","orderId":"HT20261208013023","pos":null},"order":{"id":"HT20261208013023","user":null,"trainNo":"G1","cls":"二等座","seats":["05B"],"a":0,"b":2,"fromName":"北京","toName":"南京","status":"待支付","departAt":1797897600000,"createdAt":1796709471401,"expireAt":1796711271401,"amount":443.5,"pax":["t1796709471b"],"paxIds":[null],"refundFee":null,"refundTierLabel":null,"rebook":null,"ops":[{"at":1796709471401,"text":"候补兑现，系统自动生成订单"}],"paxDetails":null}},{"wl":{"id":"HB27","owner":"t1796709471c","from":"北京","to":"南京","date":"2026-12-22","cls":"二等座","deadline":1797955140000,"created":1796709471338,"status":"已兑现","orderId":"HT20261208013123","pos":null},"order":{"id":"HT20261208013123","user":null,"trainNo":"G1","cls":"二等座","seats":["05C"],"a":0,"b":2,"fromName":"北京","toName":"南京","status":"待支付","departAt":1797897600000,"createdAt":1796709471401,"expireAt":1796711271401,"amount":443.5,"pax":["t1796709471c"],"paxIds":[null],"refundFee":null,"refundTierLabel":null,"rebook":null,"ops":[{"at":1796709471401,"text":"候补兑现，系统自动生成订单"}],"paxDetails":null}}]
+
+### W2-03 ⭐释放区间后队首（pos=1）自动兑现并回填订单号 → PASS
+    HB25 → 已兑现 order=HT20261208012923（轮询 ≤54s）
+
+### W2-04 兑现订单=待支付 + 30 分钟窗口 + 金额=区间票价 + 乘车人是候补本人 → PASS
+    status=待支付 窗口=30min 金额=443.5 区间价=443.5 乘车人=["t1796709471a"]
+
+### W2-05 兑现单支付成功 → 已支付（F7 闭环） → PASS
+    HTTP 200 已支付
+
+### W2-06 一次释放只兑现队首，队中仍是"排队中" → FAIL
+    HB26 已兑现 pos=null
+
+### W2-07 ⭐第二次释放兑现队中 B（FIFO 递进，不是回头兑 A） → PASS
+    HB26 → 已兑现 order=HT20261208013023（B 的单先不支付，用于 W2-09 超时）
+
+### W2-08 取消"已兑现"的候补 → 409 BAD_STATUS → PASS
+    409 BAD_STATUS 「该候补不在排队中，无法取消。」
+mysql: [Warning] Using a password on the command line interface can be insecure.
+
+### W2-09a 造超时：把 B 兑现单 expire_at 改成过去（只动本轮自己的号） → PASS
+    OK
+
+### W2-09 ⭐sweep（≤60s）把超时兑现单自动转"已取消" → PASS
+    结果=已取消
+
+### W2-10 超时取消后区间释放（座位重新可售） → PASS
+    05D free=true 空座数=22
+
+### W2-11 ⭐超时释放是否再次触发候补兑现（API_Spec 1.4-3 承诺会）→ C → PASS
+    HB27 → 已兑现 order=HT20261208013123
+mysql: [Warning] Using a password on the command line interface can be insecure.
+
+### W2-12 ⭐候补到截止时间自动作废、pos 变 null、不生成订单 → PASS
+    DB=OK → HB28 已作废 pos=null order=null
+
+### W2-13 他人取消我的候补被拒（403/404） → PASS
+    403 FORBIDDEN 「没有权限执行该操作，请用对应角色账号登录。」
+
+### W2-13b 候补列表只见本人 → PASS
+    t1796709471y 看到 0 条（应为 0）
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1054 (42S22) at line 1: Unknown column 'detail' in 'field list'
+
+### W2-14 候补登记/取消写入操作日志（A8） → CHECK
+    op_log 命中 1 条，动作=；样例 SQLERR:mysql: [Warning] Using a password on the command line interface can be insecure. ERROR 1054 (42S22) at line 1: Unknown c
+
+### W2-15 本轮 48 次请求零 500/零 INTERNAL → PASS
+    无
+
+---- W2 汇总 ----
+PASS 14 / FAIL 2 / CHECK|INFO|SKIP 1 / 共 17
+本轮候补号：HB25, HB26, HB27
+✗ W2-01 三人依次登记候补 → pos 严格 1/2/3（FIFO 的依据）
+✗ W2-06 一次释放只兑现队首，队中仍是"排队中"

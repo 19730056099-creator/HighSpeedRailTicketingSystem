@@ -1,0 +1,17 @@
+
+> hsr-ticketing-frontend@1.0.0 check:smoke
+> node scripts/smoke.mjs
+
+file:///home/mengzhouyi/HighSpeedRailTicketingSystem/frontend/src/api/mock.js:399
+  if (o.departAt <= Date.now()) throw new ApiError('BAD_STATUS', '列车已发车，不能退票。')
+                                      ^
+
+ApiError: 列车已发车，不能退票。
+    at refundQuote (file:///home/mengzhouyi/HighSpeedRailTicketingSystem/frontend/src/api/mock.js:399:39)
+    at async Module.refundOrder (file:///home/mengzhouyi/HighSpeedRailTicketingSystem/frontend/src/api/mock.js:406:13)
+    at async file:///home/mengzhouyi/HighSpeedRailTicketingSystem/frontend/scripts/smoke.mjs:82:13 {
+  code: 'BAD_STATUS',
+  data: undefined
+}
+
+Node.js v24.18.1

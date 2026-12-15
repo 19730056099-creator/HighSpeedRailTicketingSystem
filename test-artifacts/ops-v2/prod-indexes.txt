@@ -1,0 +1,17 @@
+op_log.idx_order=order_id
+order_passenger.idx_order=order_id
+orders.idx_status_expire=status,expire_at
+orders.idx_train_date=train_id,travel_date
+orders.idx_trainno_date=train_no,travel_date
+orders.idx_user_created=user_id,created_at
+orders.uk_code=code
+passenger.idx_owner=owner_id
+seat_occupancy.idx_order=order_id
+seat_occupancy.idx_q=train_id,travel_date,cls,seat
+train.uk_no=no
+train_price.uk_train_cls_seg=train_id,cls,seg
+train_stop.uk_train_seq=train_id,seq
+user.uk_username=username
+waitlist.idx_match=status,cls,travel_date
+waitlist.idx_user=user_id
+waitlist.uk_code=code

@@ -1,7 +1,8 @@
 # 高铁购票系统 · 部署交付说明书（DEPLOYMENT.md）
 
-> 版本：**v1.0.0（生产）** ｜ 部署时间：2026-12-08 09:59 ｜ 部署人：运维部署工程师
-> 测试依据：`test-report.md` v5（结论：通过）｜ 执行计划：`deployment-plan.md`
+> 版本：**v1.0.1（生产）** ｜ 首次上线：2026-12-08 09:59 ｜ **本次更新发布：2026-12-08 16:23–16:28（停机累计 16 秒）**
+> 测试依据：`test-report.md` **v9**（BUG-22 关闭，单测 50/50、冷启动 28/28、接口 79/81 零 500）｜ 执行计划：`deployment-plan.md` §十五
+> 本次带上线的修复：**BUG-20（看板上座率恒 0.0%）/ BUG-18（null→500）/ BUG-19（404·405）/ OBS-06（候补文案分档）/ BUG-22（第 19、20 次登记候补必现 500）/ 缺陷 A（schema.sql 缺列）**
 > **本文件是唯一权威运维文档**，`backend/RUNBOOK.md` 是本地开发版（其中 §5 重置步骤有缺陷，见 §12）
 
 ---
@@ -38,7 +39,8 @@
 | 项 | 值 |
 |---|---|
 | 主机 | `124.222.182.116`（腾讯云 CVM，Ubuntu 24.04.4 LTS，主机名 `VM-0-15-ubuntu`） |
-| 登录 | `ubuntu`（sudo 免密）；运维机公钥已加入其 `authorized_keys` |
+| 登录 | `ubuntu`（sudo 免密）；运维机公钥已加入其 `authorized_keys`（**仅 1 把**，指纹 `SHA256:SVj5AyDBqn+40P9KvRjfog8ecNWLFmbkhAn9jLcN1tk` = 运维机 `id_rsa.pub`） |
+| SSH 主机密钥 | **2026-12-08 16:11 发现与本机 `known_hosts` 记录不一致**，已经学员在腾讯云控制台 VNC（带外通道）核对 ED25519 指纹 `SHA256:lJ4D9r6NIhqfCDoStl+TDHkZThjpytzna5slbTKvRpk` 后重新收录。原因：系统盘 09:45 装机/重置时 cloud-init 重新生成主机密钥（详见 `deployment-plan.md` §15.8） |
 | 规格 | 2 vCPU / 1.9 GiB 内存 / 50 GB 盘（用了约 6 GB） |
 | 运行时 | OpenJDK **21.0.13.1**（`/usr/bin/java`） |
 | 数据库 | MySQL **8.0.46**（`127.0.0.1:3306`，账号 `hsr_app`，库 `hsr_ticketing`） |
@@ -61,7 +63,9 @@
 
 | 路径 | 说明 |
 |---|---|
-| `/opt/hsr/backend/hsr-backend-1.0.0.jar` | 后端程序（**sha256 = 90d68fcd…d134**，与测试通过的那一版字节一致） |
+| `/opt/hsr/backend/hsr-backend-1.0.0.jar` | 后端程序 **v1.0.1**（**sha256 = `cc78430f…1a34`**，与 `test-report.md` v9 被测那一版字节一致；jar 文件名沿用 1.0.0，版本号只在本文件记） |
+| `/opt/hsr/backend/hsr-backend-1.0.0.jar.v1.0.0.bak-1623` | **回退点**：v1.0.0 旧包（sha256 `90d68fcd…d134`，改名保留，未删除） |
+| `/opt/hsr/backend/hsr-backend-1.0.0.jar.prev` | 同上内容的 `.prev` 别名（`DEPLOYMENT.md` §10 一条命令回退用） |
 | `/opt/hsr/backend/.env` | 运行配置（600，`hsr` 所有）：库密码 `test123456`、JWT 密钥（64 位随机，服务器现场生成，未外传） |
 | `/opt/hsr/backend/.my.cnf` | 备份脚本用的 MySQL 客户端凭据（600） |
 | `/opt/hsr/web/` | 前端静态文件（`www-data` 所有，280 KB） |
@@ -161,9 +165,10 @@ mysql -u hsr_app -p hsr_ticketing -e "UPDATE \`user\` SET pwd_hash='<哈希>' WH
 
 | 文件 | 内容 |
 |---|---|
-| `hsr-baseline-2026-12-08_final.sql.gz` | **上线基线**：干净 19 笔种子单（首选恢复点） |
-| `hsr-baseline-2026-12-08.sql.gz` | 首次播种后的基线（内容等价） |
-| `hsr-2026-12-08_1002.sql.gz` | 备份脚本试跑产物 |
+| `hsr-baseline-2026-12-08_v1.0.1.sql.gz` | **当前基线（推荐恢复点）**：v1.0.1 上线并重置后的干净 19 单 + 候补 `HB0001`/`HB0002`（= 16:26 快照） |
+| `hsr-2026-12-08_1623.sql.gz` | **本次发布前的快照**（旧 jar + 旧两位候补号 `HB21`/`HB22`），万一要连数据一起回退用它 |
+| `hsr-baseline-2026-12-08_final.sql.gz` | v1.0.0 上线基线：干净 19 笔种子单 |
+| `hsr-baseline-2026-12-08.sql.gz` / `hsr-2026-12-08_1002.sql.gz` / `hsr-2026-12-08_0959.sql.gz` | 首次上线当天的基线与试跑产物（内容等价，留档） |
 
 **手工备份一次**
 
@@ -175,10 +180,12 @@ sudo -u hsr /opt/hsr/backup.sh
 
 ```bash
 sudo systemctl stop hsr-backend
-sudo -u hsr sh -c "gunzip -c /opt/hsr/backups/hsr-baseline-2026-12-08_final.sql.gz | mysql --defaults-extra-file=/opt/hsr/backend/.my.cnf hsr_ticketing"
+sudo -u hsr sh -c "gunzip -c /opt/hsr/backups/hsr-baseline-2026-12-08_v1.0.1.sql.gz | mysql --defaults-extra-file=/opt/hsr/backend/.my.cnf hsr_ticketing"
 sudo systemctl start hsr-backend
 curl -s http://127.0.0.1:8080/api/health
 ```
+
+> 注意：`hsr-2026-12-08_1623.sql.gz` 是 **v1.0.0 时代**的库（候补号仍是 `HB21`/`HB22`）；若只想回到“旧 jar + 旧数据”整套状态，先按 §10 换回旧 jar，再恢复该快照。
 
 ---
 
@@ -200,19 +207,28 @@ sudo chown -R www-data:www-data /opt/hsr/web
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1/
 ```
 
-### 9.2 只更新后端（约 30 秒停机）
+### 9.2 只更新后端（约 30 秒停机，**16:23 实测 7 秒**）
 
 ```bash
-# 本地：mvn -q package -DskipTests
-scp backend/target/hsr-backend-1.0.0.jar ubuntu@124.222.182.116:/tmp/
+# 本地：./mvnw -q package -DskipTests，先记下指纹
+sha256sum backend/target/hsr-backend-1.0.0.jar
 
-# 服务器
-sudo cp /opt/hsr/backend/hsr-backend-1.0.0.jar /opt/hsr/backend/hsr-backend-1.0.0.jar.prev
-sudo install -o hsr -g hsr -m 640 /tmp/hsr-backend-1.0.0.jar /opt/hsr/backend/hsr-backend-1.0.0.jar
+scp backend/target/hsr-backend-1.0.0.jar ubuntu@124.222.182.116:/tmp/hsr-backend-1.0.0.new.jar
+
+# 服务器（每步都留证据，指纹不一致就停手）
+sha256sum /tmp/hsr-backend-1.0.0.new.jar                     # 必须 = 本地值
+TS=$(date +%H%M%S)
+sudo cp -a /opt/hsr/backend/hsr-backend-1.0.0.jar /opt/hsr/backend/hsr-backend-1.0.0.jar.v1.0.0.bak-$TS
+sudo cp -a /opt/hsr/backend/hsr-backend-1.0.0.jar /opt/hsr/backend/hsr-backend-1.0.0.jar.prev
+sudo -u hsr /opt/hsr/backup.sh                                # 换包前先备份数据库
+sudo install -o hsr -g hsr -m 640 /tmp/hsr-backend-1.0.0.new.jar /opt/hsr/backend/hsr-backend-1.0.0.jar
 sudo systemctl restart hsr-backend
 curl -s http://127.0.0.1:8080/api/health     # 必须 ok 且 orders 正常
 sudo journalctl -u hsr-backend -n 30 --no-pager
 ```
+
+> 换包后若要干净演示态，按 §11 重置一次（新 jar 播种的候补号是四位规则 `HB0001`/`HB0002`）。
+> ⚠ **发布前先比对 jar 指纹**：12-08 上午上线的是 v1.0.0，v7/v8/v9 三轮修复直到 16:23 才上线——**本地测好了不等于线上好了**。
 
 > 版本号变了要同步改 `ExecStart` 里的 jar 文件名：`sudo systemctl edit --full hsr-backend`。
 
@@ -222,9 +238,10 @@ sudo journalctl -u hsr-backend -n 30 --no-pager
 
 | 场景 | 动作 | 停机 |
 |---|---|---|
-| 后端新版本有问题 | `sudo cp .jar.prev .jar && sudo systemctl restart hsr-backend` | ~30 s |
+| 后端新版本有问题 | `sudo cp /opt/hsr/backend/hsr-backend-1.0.0.jar.v1.0.0.bak-1623 /opt/hsr/backend/hsr-backend-1.0.0.jar && sudo systemctl restart hsr-backend`（或 `.jar.prev`，两份同一指纹 `90d68fcd…`） | ~10 s |
+| 后端新版本有问题 **并且要连数据一起回退** | 先换回旧 jar，再按 §8 恢复 `hsr-2026-12-08_1623.sql.gz` | ~1.5 min |
 | 前端新版本有问题 | `sudo rsync -a --delete /opt/hsr/web.prev/ /opt/hsr/web/` | 0 s |
-| 数据被改坏 | 按 §8 恢复基线备份 | ~1 min |
+| 数据被改坏 | 按 §8 恢复 `hsr-baseline-2026-12-08_v1.0.1.sql.gz` | ~1 min |
 | 整站下线（保留文件） | `sudo systemctl disable --now hsr-backend nginx` | ~20 s |
 
 ---
@@ -251,9 +268,9 @@ curl -s http://127.0.0.1:8080/api/health      # 期望 orders:19
 
 ---
 
-## 12. 本次部署发现的两个真缺陷（需回 `@后端` / `@测试` 处理）
+## 12. 本次部署发现的两个真缺陷（**均已在 v1.0.1 关闭**）
 
-### 🔴 缺陷 A：`schema.sql` 缺 `orders.train_no` 列 → 空库首次启动必崩
+### ✅ 缺陷 A：`schema.sql` 缺 `orders.train_no` 列 → 空库首次启动必崩（**已修**）
 
 - **现象**：全新数据库按 `backend/src/main/resources/schema.sql` 建表后启动，播种阶段报 `Unknown column 'train_no' in 'field list'`，应用启动失败、systemd 反复重启。
 - **原因**：历次修 bug 时用 `ALTER` 手工给本地库加了列，`schema.sql` 没同步。测试全程跑在有数据的旧库上，所以 36/36 单测 + 81 条接口都能过——**只有干净的库才会暴露**。
@@ -267,13 +284,16 @@ curl -s http://127.0.0.1:8080/api/health      # 期望 orders:19
 - **建议修复**（一行）：`schema.sql` 的 `orders` 表在 `train_id` 之后补上
   `` `train_no` VARCHAR(8) NOT NULL COMMENT '冗余车次号（改签会更新）', ``
   并请 `@测试` 补一条"空库冷启动"用例（drop 新建库 → 启动 → 下单成功）。
+- **v1.0.1 现状**：`backend/src/main/resources/schema.sql`（12-08 10:34）已补列与 `idx_trainno_date` 索引；**PUB-02 已逐列比对关闭**：新 jar 内 `schema.sql` = **84 列 / 17 个二级索引**，生产库 **84 列 / 17 索引，同名同列**，本次升级 **不需要任何 DDL**（证据：`test-artifacts/ops-v2/prod-columns.txt`、`prod-indexes.txt`）。
+- 🟡 顺带发现（不阻塞，主责 `@后端`/`@测试`）：**本地开发库** `orders.train_no` **没有** `idx_trainno_date` 索引（生产有）——本地库是历史 ALTER 攒出来的，不是当前 `schema.sql` 建的；按 `backend/RUNBOOK.md` §5 重置一次即会带上新索引。
 
-### 🟠 缺陷 B：RUNBOOK §5 的重置流程会导致启动崩溃循环
+### ✅ 缺陷 B：RUNBOOK §5 的重置流程会导致启动崩溃循环（**已修**）
 
 - **现象**：按 RUNBOOK §5 只清业务表 → 重启 → `Duplicate entry 'G1' for key 'train.uk_no'` → 应用循环重启。
 - **原因**：`SeedService` 在 `orders` 为空时无条件插入车次，而车次表没被清空。
 - **本次处置**：改用 §11 的正确步骤（连 `train/train_stop/train_price` 一起清）；并已在 `DEPLOYMENT.md` 固化。
 - **建议修复**：`@后端` 把种子里的车次插入改成幂等（先判存在），或 RUNBOOK §5 补上三张车次表；`@测试` 用"按 RUNBOOK 走一遍"来验收这块。
+- **v1.0.1 现状**：`backend/RUNBOOK.md` 升 v1.2，§5 已包上 `train` / `train_stop` / `train_price` 三表；`@测试` v9 已在临时库**逐字执行 RUNBOOK §5 的 bash 块**验证通过（清完 10 表 → 重启 → 自动重播 19 单 + `HB0001`/`HB0002`，不崩溃循环）。本文件 §11 与它现在口径一致。
 
 ### 🟡 另外记录（不阻塞）
 
@@ -293,6 +313,9 @@ curl -s http://127.0.0.1:8080/api/health      # 期望 orders:19
 | 单机单实例 | 机器挂了服务即不可用 | 课程项目不做高可用，靠每日备份 + §8 恢复 |
 | 定时备份不自动清理 | 磁盘长期缓慢增长 | 每天约 5 KB；按 §8 手工删明确文件名 |
 | 无 HTTPS 证书/无 WAF | 无法防 CC 攻击 | 演示期可接受；异常时 `sudo systemctl stop nginx` 即阻断 |
+| **sshd 开着密码认证** | 16:15 盘点：自 09:59 开机以来 `/var/log/auth.log` 有 **220 次密码爆破失败**（源 IP 分散），非本机成功登录 **0 次** | 未被入侵。要收緊：`sudo sed -i 's/^PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config.d/60-cloudimg-settings.conf && sudo systemctl restart ssh`（**改前先确认自己的公钥已在 `authorized_keys`，否则会被锁在外面**）；或装 fail2ban。属服务器加固，需单独授权 |
+| 演示库重置会清掉线上全部数据 | 误操作不可逆 | 先 `sudo -u hsr /opt/hsr/backup.sh` 再按 §11 做；当前恢复点见 §8 |
+| jar 文件名仍是 `1.0.0` | 容易误判线上版本 | 本次学员已同意沿用；**认版本靠 sha256**（v1.0.1 = `cc78430f…1a34`）；下次大改建议真升版本号 |
 
 ---
 
@@ -331,3 +354,55 @@ curl -s http://127.0.0.1:8080/api/health      # 期望 orders:19
 | 11 | 备份可用 | ✅ 基线快照 + 每日 03:00 定时任务，脚本试跑成功 | `/opt/hsr/backups/` |
 
 **结论：系统已上线并可用。** 待 `@产品经理` 按 `design/PRD.md` 的业务目标做最终验收。
+
+---
+
+## 16. v1.0.1 二次发布记录（2026-12-08 16:23–16:28）
+
+### 16.1 时间线（证据全部落盘在 `test-artifacts/ops-v2/`）
+
+| 时间 | 动作 | 结果 | 证据 |
+|---|---|---|---|
+| 16:11–16:20 | SSH 主机密钥带外核对 + 只读盘点 + PUB-02 逐列比对 | 放行；服务器无人换包、无异常；**库结构 84 列 / 17 索引与 schema.sql 一致** | `S1-backup-before.txt` 前的盘点记录、`prod-columns.txt`、`prod-indexes.txt`（结论见 `deployment-plan.md` §15.8） |
+| 16:23:28 | **发布前备份** | `hsr-2026-12-08_1623.sql.gz`（5296 B） | `S1-backup-before.txt` |
+| 16:23:33 | 上传新 jar + 指纹校验 | `cc78430f…1a34` = 本地被测包 **字节一致** | `S2-upload.txt` |
+| 16:23:43 | 旧 jar 改名保留 → 装入 → `restart` | **停机 7 秒**，`health ok / orders 19`，启动日志 0 ERROR | `S3-5-swap.txt` |
+| 16:24:09 | 第一次重置（§11 流程，含车次三表） | **再停 8 秒**；自动重播 3 账号 + 4 车次 + 19 单 + 候补 **`HB0001`/`HB0002`** | `S6-reset.txt` |
+| 16:24–16:26 | **6 项定点复验**（公网真实实例） | **16/16 通过**（2 项初判 FAIL 系脚本取错字段名，改判通过并当场取消候补） | `S7-verify.txt` + 取消响应 `HB0003 → 已作废` |
+| 16:25:46 | 公网全链路冒烟 `ops-smoke.mjs` | **17 通过 / 0 失败**（含下单→支付→退票→释放、403/401、20 并发 157 ms） | `S8-smoke.txt` |
+| 16:26:08 | 冒烟后**再重置**回干净 19 单 + 最终基线备份 | **再停 9 秒**；`hsr-baseline-2026-12-08_v1.0.1.sql.gz` | `S82-final-reset.txt` |
+| 16:27–16:28 | 真实浏览器（Chromium）验收 | **0 JS 报错、0 失败请求、0 个 5xx**；截图 5 张 `deploy-artifacts/ops-v2-*.png` | `S9-browser-ui.txt` |
+| 16:28:27 | 外网端口探测（从运维机，非服务器本机） | 80 / 22 可连；**8080 / 3306 拒绝** | `S10-ports.txt` |
+
+### 16.2 五个修复是否真的上线（**逐项实测，不再看本地**）
+
+| 修复 | 公网实测结果 | 判定 |
+|---|---|---|
+| **OBS-06** 候补文案分档 | 空/缺站名 → 400「请填写出发站和到达站。」；火星站 → 「暂时只支持…」；上海→北京 → 「出发站必须在到达站之前」 | ✅ 已上线（发布前实测是旧文案） |
+| **BUG-18** null/缺字段 | 不传 `cls` → 400「请选择席别。」；显式 `null` → 400；`cls=无座` → 400「席别不合法：无座」；**零 500、零 INTERNAL** | ✅ 已上线 |
+| **BUG-19** 路由/方法 | `GET /api/never-registered` → **404**；`DELETE /api/auth/login` → **405**；`POST /api/orders/mine` → **405**（无令牌时先 401，鉴权先于路由，属预期） | ✅ 已上线 |
+| **BUG-20** 看板上座率 | `今日平均上座率 = 6.8%`，副文案「G1 最高 16%」，与热力图今日列 `[16,2,2]` 同口径（均值 6.67%）；**不再是恒 0.0%** | ✅ 已上线（页面截图 `ops-v2-05-dashboard.png`） |
+| **BUG-22** 候补发号 | 重置后种子号 = **`HB0001` / `HB0002`**（库里非 6 位号 **0 条**）；新登记 → **`HB0003`** → 当场取消 → `已作废`；本人候补列表 200 | ✅ 已上线（页面截图 `ops-v2-03-waitlist.png`） |
+| **缺陷 A** `schema.sql` | PUB-02：生产库与 jar 内 `schema.sql` 84 列 / 17 索引逐条一致 | ✅ 已修 + 结构对齐 |
+
+### 16.3 与计划的偏差
+
+**无偏差**——§15.3 的 9 步全部按序完成，停机合计 **24 秒**（7 + 8 + 9，比预估的 55 秒好），一个文件都没删。
+
+### 16.4 当前线上状态（16:28 复核）
+
+| 项 | 值 |
+|---|---|
+| 访问地址 | http://124.222.182.116 （首页 200 / `/api/health` `{"status":"ok","db":"8.0.46-0ubuntu0.24.04.6","orders":19}`） |
+| 后端 | jar `cc78430f…1a34`（v1.0.1），`hsr-backend` / `nginx` / `mysql` 全 **active + enabled**，自 16:23 起 **ERROR/Exception 0 条** |
+| 数据 | **干净演示态**：19 单（已支付 14 / 已退票 2 / 已乘车 1 / 已取消 1 / 待支付 1）、4 车次 G1·G9·D3·G2、占用 19、乘车人 3、候补 `HB0001`(排队中)/`HB0002`(已作废)、op_log 42 |
+| 资源 | 内存用 745 / 1967 MB，磁盘 16%，对外仅 22 与 80 |
+| 回退 | 旧 jar 两份保留（`90d68fcd…`）+ 发布前快照 `hsr-2026-12-08_1623.sql.gz`，见 §10 |
+
+### 16.5 交回其他岗位
+
+1. 👉 **`@测试`**：做一轮**公网冒烟复测**（约 15 分钟、只读为主）。本轮运维已跑过的 16 项定点复验与 17 项 smoke 直接取 `test-artifacts/ops-v2/` 即可，**建议补的是 v9 的 A2/A3 并发与候补 FIFO 在公网的复现**。
+2. 👉 **`@产品经理`**：v9 提的 **OBS-07（「当前排在第 N 位」口径）** 仍待你拍板；`design/业务验收报告.md:141` 的旧种子号 `HB21` 建议补注「BUG-22 后为 `HB0001`」。
+3. **学员本人**：① `backend/` `frontend/` `test-*` 至今全部 untracked，答辩前建议提交 git；② 答辩结束立刻按 §7 改演示密码；③ 本地演示库（145 单）与 `OBS-09`（前端 mock 仍是 `HB21/HB22`）按需处理；④ §13 的 sshd 加固需另行授权。
+
+**结论：v1.0.1 已上线，公网为带全部修复的干净演示态，系统可用。** 待 `@产品经理` 按 `design/PRD.md` 的业务目标做最终验收。

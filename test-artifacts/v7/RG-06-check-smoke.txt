@@ -1,0 +1,5 @@
+
+> hsr-ticketing-frontend@1.0.0 check:smoke
+> node scripts/smoke.mjs
+
+✓ 冒烟测试全部通过：认证/查票/分段复用/冲突/支付/退票释放/候补兑现/超时取消/改签/管理端/乘车人 + BUG-01/02/03/06/08/10 与 Q1（开车后不可退票）回归

@@ -1,0 +1,2344 @@
+[
+  {
+    "run": "probe",
+    "at": "2026-12-07T11:04:03.496Z",
+    "results": [],
+    "pageErrors": []
+  },
+  {
+    "run": "dbg2",
+    "at": "2026-12-07T11:12:11.249Z",
+    "results": [],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-a6",
+    "at": "2026-12-07T11:13:58.137Z",
+    "results": [
+      {
+        "id": "A6-0",
+        "title": "找到一个 [北京→济南) 区间可售的座位作为实验对象",
+        "pass": true,
+        "actual": "05D",
+        "evidence": ""
+      },
+      {
+        "id": "A6-1",
+        "title": "第一笔：北京→济南 下单成功（待支付即占用区间）",
+        "pass": true,
+        "actual": "订单号 HT202612071123",
+        "evidence": ""
+      },
+      {
+        "id": "A6-2",
+        "title": "⭐首尾相接可续卖：05D 已有人买 北京→济南，再查 济南→南京 仍显示可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-3",
+        "title": "⭐重叠拒绝：05D 查 北京→南京 显示已被占用、不可点",
+        "pass": false,
+        "actual": "{\"off\":false,\"disabled\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-4",
+        "title": "包含关系拒绝：05D 查 北京→上海 不可选",
+        "pass": false,
+        "actual": "{\"off\":false}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-5",
+        "title": "⭐同座位第二笔（济南→南京）下单成功，订单号 ",
+        "pass": false,
+        "actual": "两段同时卖出 → 复用成立",
+        "evidence": ""
+      },
+      {
+        "id": "A6-6",
+        "title": "第二笔成交后，[济南→上海) 与该座位第二段重叠 → 不可选",
+        "pass": false,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-7",
+        "title": "⭐已取消订单不占区间：取消第一笔后 北京→济南 该座位重新可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4e",
+        "title": "防连点：提交中按钮禁用且二次点击不产生重复订单",
+        "pass": true,
+        "actual": "提交中 disabled=true，含 05B 的行数=1",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-a6",
+    "at": "2026-12-07T11:15:12.209Z",
+    "results": [
+      {
+        "id": "A6-0",
+        "title": "找到一个 [北京→济南) 区间可售的座位作为实验对象",
+        "pass": true,
+        "actual": "05D",
+        "evidence": ""
+      },
+      {
+        "id": "A6-1",
+        "title": "第一笔：北京→济南 下单成功（待支付即占用区间）",
+        "pass": true,
+        "actual": "订单号 HT202612071323",
+        "evidence": ""
+      },
+      {
+        "id": "A6-2",
+        "title": "⭐首尾相接可续卖：05D 已有人买 北京→济南，再查 济南→南京 仍显示可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-3",
+        "title": "⭐重叠拒绝：05D 查 北京→南京 显示已被占用、不可点",
+        "pass": true,
+        "actual": "{\"off\":true,\"disabled\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（已取消）\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-4",
+        "title": "包含关系拒绝：05D 查 北京→上海 不可选",
+        "pass": true,
+        "actual": "{\"off\":true}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-5",
+        "title": "⭐同座位第二笔（济南→南京）下单成功，订单号 ",
+        "pass": false,
+        "actual": "两段同时卖出 → 复用成立",
+        "evidence": ""
+      },
+      {
+        "id": "A6-6",
+        "title": "第二笔成交后，[济南→上海) 与该座位第二段重叠 → 不可选",
+        "pass": false,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-7",
+        "title": "⭐已取消订单不占区间：取消第一笔后 北京→济南 该座位重新可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n北京→济南：张*（已取消）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4e",
+        "title": "防连点：提交中按钮禁用且二次点击不产生重复订单",
+        "pass": true,
+        "actual": "提交中 disabled=true，含 05C 的行数=1",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-a6",
+    "at": "2026-12-07T11:17:14.987Z",
+    "results": [
+      {
+        "id": "A6-0",
+        "title": "找到一个 [北京→济南) 区间可售的座位作为实验对象",
+        "pass": true,
+        "actual": "05D",
+        "evidence": ""
+      },
+      {
+        "id": "A6-1",
+        "title": "第一笔：北京→济南 下单成功（待支付即占用区间）",
+        "pass": true,
+        "actual": "订单号 HT202612071523",
+        "evidence": ""
+      },
+      {
+        "id": "A6-2",
+        "title": "⭐首尾相接可续卖：05D 已有人买 北京→济南，再查 济南→南京 仍显示可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n北京→济南：张*（已取消）\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-3",
+        "title": "⭐重叠拒绝：05D 查 北京→南京 显示已被占用、不可点",
+        "pass": true,
+        "actual": "{\"off\":true,\"disabled\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（已取消）\\n北京→济南：张*（已取消）\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-4",
+        "title": "包含关系拒绝：05D 查 北京→上海 不可选",
+        "pass": true,
+        "actual": "{\"off\":true}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-5",
+        "title": "⭐同座位第二笔（济南→南京）下单成功，订单号 HT202612071623",
+        "pass": true,
+        "actual": "http://localhost:5173/#/pay/HT202612071623 | 两段同时卖出 → 复用成立",
+        "evidence": ""
+      },
+      {
+        "id": "A6-6",
+        "title": "第二笔成交后，[济南→上海) 与该座位第二段重叠 → 不可选",
+        "pass": true,
+        "actual": "{\"off\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（已取消）\\n北京→济南：张*（已取消）\\n北京→济南：张*（待支付）\\n济南→南京：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-7",
+        "title": "⭐已取消订单不占区间：取消第一笔后 北京→济南 该座位重新可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n北京→济南：张*（已取消）\\n北京→济南：张*（已取消）\\n济南→南京：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4e",
+        "title": "防连点：提交中按钮禁用且二次点击不产生重复订单",
+        "pass": true,
+        "actual": "提交中 disabled=true，含 06A 的行数=1",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-booking2",
+    "at": "2026-12-07T11:26:40.185Z",
+    "results": [
+      {
+        "id": "A7-8 天以上 → 0%",
+        "title": "⭐8 天以上 → 0%：弹窗档位 0% / 手续费 0 / 实退 662.5（距开车 228h）",
+        "pass": true,
+        "actual": "票价=662.5 标签=0% 手续费=0 实退=662.5 数学核对=true",
+        "evidence": ""
+      },
+      {
+        "id": "A7-48 小时以上 → 5%",
+        "title": "⭐48 小时以上 → 5%：弹窗档位 5% / 手续费 33.13 / 实退 629.37（距开车 60h）",
+        "pass": true,
+        "actual": "票价=662.5 标签=5% 手续费=33.13 实退=629.37 数学核对=true",
+        "evidence": ""
+      },
+      {
+        "id": "A7-24 小时以上 → 10%",
+        "title": "⭐24 小时以上 → 10%：弹窗档位 10% / 手续费 66.25 / 实退 596.25（距开车 36h）",
+        "pass": true,
+        "actual": "票价=662.5 标签=10% 手续费=66.25 实退=596.25 数学核对=true",
+        "evidence": ""
+      },
+      {
+        "id": "A7-已开车",
+        "title": "已发车订单的退票口径（PRD F4 未定义，看界面怎么给）",
+        "pass": true,
+        "actual": "可退，档位显示「距开车不足 24 小时，手续费 20% 票价 ¥662.5」，距现在显示「距现在 0 小时 0 分」",
+        "evidence": ""
+      },
+      {
+        "id": "A7-已开车-UI",
+        "title": "距开车时长显示合理（不能出现 0 小时 0 分 / 负数让人无法核对）",
+        "pass": false,
+        "actual": "距现在 = 距现在 0 小时 0 分",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5a",
+        "title": "改签确认弹窗写明差价方向与金额（多退少补）",
+        "pass": true,
+        "actual": "确认改签 | ✕ | 原车次 | G9　2026-12-10　¥675.00 | 新车次 | G1　北京 → 上海　08:00 开 | 席别 | 二等座（保留原席别） | 新座位 | 3车05B | 新票价 | ¥662.50 | 退还差价 ¥12.50（模拟支付，改签成功后立即结算；原区间释放，新区间按所选座位占用） | 取消 | 确认改签",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5b",
+        "title": "改签成功：订单仍「已支付」，车次已换成新车次",
+        "pass": true,
+        "actual": "URL=http://localhost:5173/#/orders",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5c",
+        "title": "改签释放原区间：G1 05A 重新可买",
+        "pass": false,
+        "actual": "off=true",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6a",
+        "title": "候补登记成功（含排队位次）",
+        "pass": true,
+        "actual": "排队中 → 已兑现 / 超时作废",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6b",
+        "title": "⭐候补自动兑现：变「已兑现」+ 生成待支付订单号",
+        "pass": false,
+        "actual": "排队中 → 已兑现 / 超时作废 | ",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P8c",
+        "title": "已兑现候补给「去支付」入口",
+        "pass": true,
+        "actual": "去支付",
+        "evidence": ""
+      },
+      {
+        "id": "G3-7a",
+        "title": "⭐倒计时归零自动取消（用户没点任何按钮）",
+        "pass": true,
+        "actual": "归零前倒计时=剩余时间 00:04；页面：订单已超时取消 ;; 已超时取消",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P5c",
+        "title": "超时页给「重新下单」+「查看我的订单」出口，支付方式区不可再付",
+        "pass": true,
+        "actual": "重新下单 / 查看我的订单",
+        "evidence": ""
+      },
+      {
+        "id": "A6-9",
+        "title": "超时取消后区间释放：05A 重新可买",
+        "pass": true,
+        "actual": "free=true",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4f",
+        "title": "⭐抢座冲突横幅点名（座位 05A + 区间 + 订单号）",
+        "pass": true,
+        "actual": "座位 3车05A 的 北京 → 上海 这段区间刚被其他乘客抢先下单（订单 #2923），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4g",
+        "title": "冲突后保留乘车人、清空座位、座位图自动刷新（design-spec §9）",
+        "pass": true,
+        "actual": "仍勾选乘车人=2，被抢座位 off=true，席别选中节点=1",
+        "evidence": ""
+      },
+      {
+        "id": "G5-1",
+        "title": "F5 刷新后订单条数一致（数据存 localStorage，不是内存）",
+        "pass": true,
+        "actual": "刷新前 10 行 / 刷新后 10 行",
+        "evidence": ""
+      },
+      {
+        "id": "G5-3",
+        "title": "退出再登录，历史订单仍在",
+        "pass": true,
+        "actual": "重登后 10 行",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "dbg6",
+    "at": "2026-12-07T11:28:01.039Z",
+    "results": [
+      {
+        "id": "G3-5c2",
+        "title": "改签释放原车次区间：G9 05A 由不可买(true)变可买",
+        "pass": true,
+        "actual": "off=false",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5d",
+        "title": "改签占用新车次区间：G1 05C 不可买",
+        "pass": true,
+        "actual": "off=true",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6b2",
+        "title": "候补自动兑现（演示开关触发）",
+        "pass": true,
+        "actual": "",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-waitlist",
+    "at": "2026-12-07T11:28:43.029Z",
+    "results": [
+      {
+        "id": "G3-6a",
+        "title": "登记候补成功，列表出现「排队中」并带位次",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6b",
+        "title": "⭐有人退票 → 队首候补自动兑现，并生成待支付订单号",
+        "pass": false,
+        "actual": "HB23\t 北京 → 上海 二等座 \t2026-12-13\t12-09 23:59\t 已兑现\t去支付",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6c",
+        "title": "已兑现候补「去支付」进入支付页（30 分钟窗口）",
+        "pass": true,
+        "actual": "http://localhost:5173/#/pay/HT202612073223",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6d",
+        "title": "兑现订单同样是 30 分钟支付窗口",
+        "pass": true,
+        "actual": "剩余时间 29:21",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6e",
+        "title": "取消候补按钮存在",
+        "pass": false,
+        "actual": "未找到取消按钮",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6f",
+        "title": "候补到截止时间自动作废（巡检，不需用户点）",
+        "pass": false,
+        "actual": "[{\"id\":\"HB24\",\"st\":\"已兑现\",\"dl\":1797177540000},{\"id\":\"HB23\",\"st\":\"已兑现\",\"dl\":1796831940000},{\"id\":\"HB21\",\"st\":\"已兑现\",\"dl\":1796728164466},{\"id\":\"HB22\",\"st\":\"已作废\",\"dl\":1796771364466}]",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-waitlist2",
+    "at": "2026-12-07T11:30:15.232Z",
+    "results": [
+      {
+        "id": "W-1",
+        "title": "登记候补成功：状态「排队中」+ 显示当前位次",
+        "pass": true,
+        "actual": "HB25 | 北京 → 上海 一等座　当前排在第 1 位 | 2026-12-11 | 12-16 23:59 | 排队中 | 取消",
+        "evidence": ""
+      },
+      {
+        "id": "W-2",
+        "title": "⭐按登记顺序排队：两条同区间候补位次递增（1 → 2）",
+        "pass": true,
+        "actual": "HB26→第2位 ，HB25→第1位",
+        "evidence": ""
+      },
+      {
+        "id": "W-3",
+        "title": "取消候补 → 状态「已作废」",
+        "pass": true,
+        "actual": "HB25 | 北京 → 上海 一等座 | 2026-12-11 | 12-16 23:59 | 已作废 | —",
+        "evidence": ""
+      },
+      {
+        "id": "W-4",
+        "title": "⭐候补到截止时间自动「已作废」（系统巡检，不需用户操作）",
+        "pass": true,
+        "actual": "[{\"id\":\"HB26\",\"st\":\"已作废\"}]",
+        "evidence": ""
+      },
+      {
+        "id": "W-4b",
+        "title": "作废在界面上可见",
+        "pass": true,
+        "actual": "HB25 | 北京 → 上海 一等座 | 2026-12-11 | 12-16 23:59 | 已作废 | —",
+        "evidence": ""
+      },
+      {
+        "id": "W-5",
+        "title": "⭐有人退票 → 队首候补自动兑现，行内带出待支付订单号",
+        "pass": false,
+        "actual": "HB26 | 北京 → 上海 一等座　当前排在第 1 位 | 2026-12-11 | 12-07 19:29 | 排队中 | 取消",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "dbg7",
+    "at": "2026-12-07T11:31:06.875Z",
+    "results": [
+      {
+        "id": "W-STALE",
+        "title": "过截止时间的候补，页面停留 10 秒内自动变「已作废」（2 秒兜底巡检应生效）",
+        "pass": false,
+        "actual": "停留 10s 后界面=排队中，数据层=已作废；重新进入页面后界面=已作废",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-admin",
+    "at": "2026-12-07T11:37:35.816Z",
+    "results": [
+      {
+        "id": "A0",
+        "title": "管理员登录后进入车次管理（角色正确分流）",
+        "pass": true,
+        "actual": "http://localhost:5173/?t=00.6777646466187456#/admin/trains",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A1a",
+        "title": "顶栏角色标签显示「管理员」",
+        "pass": true,
+        "actual": "管理员",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A1b",
+        "title": "车次列表含已停运车次（G2）",
+        "pass": true,
+        "actual": "G2\t",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A1c",
+        "title": "乘客菜单不出现在管理端（无「查票/候补/常用乘车人」）",
+        "pass": true,
+        "actual": "菜单：车次管理,订单管理,座位区间,看板,车次管理",
+        "evidence": ""
+      },
+      {
+        "id": "G4-E1b",
+        "title": "乘客访问管理端任意 URL → 403 页 + 两个出口",
+        "pass": true,
+        "actual": "http://localhost:5173/#/403",
+        "evidence": ""
+      },
+      {
+        "id": "G4-E1c",
+        "title": "403 页不渲染真数据（无表格数据）",
+        "pass": true,
+        "actual": "URL=http://localhost:5173/#/403 表格行=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A2a",
+        "title": "车次详情含经停站表（站序/到达/出发）与区间票价矩阵",
+        "pass": true,
+        "actual": "经停站与时刻（在下方表格中编辑）",
+        "evidence": ""
+      },
+      {
+        "id": "AD-1",
+        "title": "（潜在）从「车次详情」直接切到 /admin/train/new，表单不重置",
+        "pass": true,
+        "actual": "标题=\"车次详情：G1\"，车次号输入框 disabled=true（新增页本应可填）",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A2b1",
+        "title": "车次号/站名/时刻为空 → 保存被拦并给行内提示",
+        "pass": true,
+        "actual": "站名不能为空。",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A2b2",
+        "title": "合法新增车次（2 站 + 区间票价）保存成功",
+        "pass": true,
+        "actual": "URL=http://localhost:5173/#/admin/trains | 车次已保存",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A2b3",
+        "title": "新车次出现在管理端车次列表",
+        "pass": true,
+        "actual": "G99\t",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A2b4",
+        "title": "停运操作生效（列表状态变「已停运」）",
+        "pass": true,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G3-9a",
+        "title": "⭐停运车次不再出现在乘客查票结果",
+        "pass": true,
+        "actual": "查票结果含 G99=false",
+        "evidence": ""
+      },
+      {
+        "id": "G3-9b",
+        "title": "恢复运营后乘客又能查到该车次",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A3a",
+        "title": "管理端能看到全部用户的订单（不止自己的）",
+        "pass": true,
+        "actual": "行数=10",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A3b",
+        "title": "管理端订单详情只读（无退款/改签按钮）",
+        "pass": true,
+        "actual": "退票/退款/改签按钮数=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A3c",
+        "title": "关键词筛选生效（行数变化）",
+        "pass": true,
+        "actual": "全部=10 → 筛选后=10",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4a",
+        "title": "占用表按车次+日期+席别出表（行=座位，列=相邻区段）",
+        "pass": false,
+        "actual": "行数=0",
+        "evidence": ""
+      },
+      {
+        "id": "G3-2e",
+        "title": "⭐答辩证据：05A 一行里能看到三段互不重叠的占用（张*/李*/王*）",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G3-3c",
+        "title": "⭐已退票记录以灰线（dead）呈现，表示区间已释放",
+        "pass": false,
+        "actual": "灰线节点数=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4b",
+        "title": "跨段记录标「跨 N 段」+ 后续段「↳ 同上」",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4c",
+        "title": "表格上方图例 + 下方「怎么读这张表」解释文字（答辩要念）",
+        "pass": true,
+        "actual": "怎么读这张表：一行是一个座位，一列是一段相邻区间。G1 的 3车05A 第 1 段（北京→济南）被张*买了、 第 2 段（济南→南京）被李*买了、第 3 段（南京→上海）被王*买了",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4d",
+        "title": "占用表姓名脱敏（张*）",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5a",
+        "title": "看板 4 张 KPI 卡齐全",
+        "pass": true,
+        "actual": "今日销售额 / 今日订单数 / 上座率 / 候补兑现率 / 上座率 / 上座率",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5b",
+        "title": "上座率热力图（车次 × 日期，格内百分比）",
+        "pass": false,
+        "actual": "热力格子节点=1",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5c",
+        "title": "热门线路 Top5",
+        "pass": true,
+        "actual": "热门线路 Top 5",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5d",
+        "title": "今日订单明细可下钻",
+        "pass": true,
+        "actual": "明细行数=5",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5e",
+        "title": "看板底部保留「辅助统计页」说明",
+        "pass": true,
+        "actual": "看板是辅助统计页；系统主体仍是车次管理、订单管理、座位区间占用这些\"列表 / 详情 / 操作\"页面。",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5f",
+        "title": "KPI 金额格式符合规范（¥ 千分位 两位小数）",
+        "pass": true,
+        "actual": "¥30965.00",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "bug-shorttrain",
+    "at": "2026-12-07T11:39:16.282Z",
+    "results": [
+      {
+        "id": "BUG-X1",
+        "title": "不该出现的车次被返回：G98（只到济南）出现在 北京→上海 查询结果里",
+        "pass": false,
+        "actual": "G98 未出现（正确）",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-X2",
+        "title": "该行票价/余票是否出现 NaN 等脏数据",
+        "pass": true,
+        "actual": "行文本=(无)",
+        "evidence": ""
+      },
+      {
+        "id": "CLEAN-1",
+        "title": "G98 已置为停运（不影响后续用例）",
+        "pass": false,
+        "actual": "G98\t 北京 → 济南 07:30 开 · 1小时40分 \t2 站\t二等 / 一等 / 商务\t 运营中\t查看 / 编辑停运",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "proof",
+    "at": "2026-12-07T11:41:01.401Z",
+    "results": [
+      {
+        "id": "BUG-01",
+        "title": "⭐新增「只停 2 站」的车次后，乘客查 北京→上海 列表渲染被中断（行数骤降 + JS 报错）",
+        "pass": false,
+        "actual": "新增前 0 行 → 新增后 0 行；PAGEERROR：TypeError: Cannot read properties of undefined (reading 'arr') ;; TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A2b4b",
+        "title": "停运确认后状态变「已停运」",
+        "pass": true,
+        "actual": "G97\t 北京 → 济南 07:30 开 · 1小时40分 \t2 站\t二等 / 一等 / 商务\t 已停运\t查看 / 编辑恢复运营",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01-恢复",
+        "title": "停运该车次后，查票列表恢复正常（可作为临时规避）",
+        "pass": false,
+        "actual": "行数=0，本轮新增 JS 错误=5",
+        "evidence": ""
+      },
+      {
+        "id": "G3-2e",
+        "title": "⭐05A 一行显示三段互不重叠占用（张*/李*/王*）——答辩核心证据",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "G3-3c",
+        "title": "已退票记录灰线（.dead/.seg-dead 节点 > 0）",
+        "pass": false,
+        "actual": "灰线节点=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4b",
+        "title": "跨段记录标记（跨 N 段 / ↳ 同上）存在",
+        "pass": false,
+        "actual": "未出现（可能种子里无跨段记录）",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5b",
+        "title": "上座率热力图渲染出网格与百分比",
+        "pass": false,
+        "actual": "选择器=none 节点=1，百分比个数=25",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "proof2",
+    "at": "2026-12-07T11:42:34.554Z",
+    "results": [
+      {
+        "id": "BASE",
+        "title": "干净库基线：北京→上海 出 3 趟车次、无 JS 错误",
+        "pass": true,
+        "actual": "行数=3，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01",
+        "title": "⭐新增合法但站数少于查询区间的车次后，查票列表渲染中断（0 行 + JS TypeError）",
+        "pass": false,
+        "actual": "行数：基线 3 → 新增后 0；JS 错误 3 条：TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01-规避",
+        "title": "停运该车次后查票恢复（说明是它引起，也说明当前没有别的兜底）",
+        "pass": true,
+        "actual": "行数=3，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01b",
+        "title": "3 站车次（缺 上海）同样触发查票崩溃",
+        "pass": false,
+        "actual": "行数=0，JS错误=3",
+        "evidence": ""
+      },
+      {
+        "id": "G3-2e",
+        "title": "⭐占用表：G1 3车05A 一行里三段互不重叠占用（张*/李*/王*）——答辩核心证据",
+        "pass": false,
+        "actual": "行数=0；05A 行=",
+        "evidence": ""
+      },
+      {
+        "id": "G3-3c",
+        "title": "占用表：已退票记录灰线（区间已释放）",
+        "pass": false,
+        "actual": "灰线节点=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4b",
+        "title": "占用表：跨段记录「跨 N 段」/「↳ 同上」",
+        "pass": false,
+        "actual": "本种子里无跨段记录",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5b",
+        "title": "看板热力图有独立网格节点且格内带百分比",
+        "pass": true,
+        "actual": "class=topbar,bar,heat,bars,bar-row,bar-track,bar-fill,bar-val 百分比数=25",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')",
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "occ",
+    "at": "2026-12-07T11:44:07.051Z",
+    "results": [
+      {
+        "id": "G3-2e",
+        "title": "⭐答辩核心证据：3车05A 一行内三段互不重叠占用（张*/李*/王*）",
+        "pass": false,
+        "actual": "行数=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4e",
+        "title": "同一座位不同区间可售数（状态列）",
+        "pass": false,
+        "actual": "状态列样例：",
+        "evidence": ""
+      },
+      {
+        "id": "G3-3c",
+        "title": "已退票记录以灰线呈现（区间已释放）",
+        "pass": false,
+        "actual": "灰线节点=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4f",
+        "title": "列头 = 相邻区段（北京→济南 / 济南→南京 / 南京→上海）",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "occ3",
+    "at": "2026-12-07T11:44:59.163Z",
+    "results": [
+      {
+        "id": "BUG-02",
+        "title": "管理端「座位区间占用」页完全打不开（首屏+手动查询都失败）",
+        "pass": false,
+        "actual": "首屏=数据加载失败  车次不存在：undefined  重试 怎么读这张表：一行是一个座位，一列是 ; 查询后=数据加载失败  车次不存在：undefined  重试 怎么读这张表：一行是一个座位，一列是",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-final2",
+    "at": "2026-12-07T12:23:19.096Z",
+    "results": [
+      {
+        "id": "G4-P9b2",
+        "title": "新增/编辑乘车人弹窗含「演示环境请勿填写真实身份证号」",
+        "pass": true,
+        "actual": "演示环境请勿填写真实身份证号",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P9i",
+        "title": "删除「本人」乘车人：立即有反馈（100ms 内）且拒绝删除",
+        "pass": true,
+        "actual": "toast=本人乘车人信息不能删除",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P9j",
+        "title": "新增成功（临时账号入库）",
+        "pass": true,
+        "actual": "待删客\t居民身份证\t3301**********1234\t137****2222\t编辑删除",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P9k",
+        "title": "删除确认后从列表消失",
+        "pass": true,
+        "actual": "剩余含\"待删客\"的行=0",
+        "evidence": ""
+      },
+      {
+        "id": "G4-1a2",
+        "title": "加载中：列表区出现骨架屏（>300ms 才给）",
+        "pass": false,
+        "actual": "骨架节点=0（等 160ms 时抓到）",
+        "evidence": ""
+      },
+      {
+        "id": "G4-1b2",
+        "title": "骨架屏只替换列表区：导航与筛选仍可用",
+        "pass": true,
+        "actual": "导航按钮=5，筛选 select=2",
+        "evidence": ""
+      },
+      {
+        "id": "G4-4a2",
+        "title": "空数据：文案「该日期这条线路暂时没有车次」+ 出口",
+        "pass": true,
+        "actual": "◎ | 该日期这条线路暂时没有车次 | 出发地「北京」到「上海」，2026-12-07。可以换个日期看看，或直接登记候补。 | 登记候补 | 出口=登记候补",
+        "evidence": ""
+      },
+      {
+        "id": "G4-6a2",
+        "title": "错误态：错误块 + 重试按钮",
+        "pass": true,
+        "actual": "数据加载失败 | 车次查询服务响应超时（示例：查询耗时 812ms，超过 500ms 目标）。 | 重试",
+        "evidence": ""
+      },
+      {
+        "id": "G4-6c",
+        "title": "错误后筛选条件不丢、页面不白屏",
+        "pass": true,
+        "actual": "出发站=北京",
+        "evidence": ""
+      },
+      {
+        "id": "G4-6d",
+        "title": "恢复正常后列表重新出数据",
+        "pass": true,
+        "actual": "行数=3",
+        "evidence": ""
+      },
+      {
+        "id": "G4-6e",
+        "title": "错误块在恢复正常后消失",
+        "pass": true,
+        "actual": "",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-timing",
+    "at": "2026-12-07T12:24:52.432Z",
+    "results": [
+      {
+        "id": "G4-1c",
+        "title": "骨架屏时序：150ms 不闪屏（0 个），750ms 出现骨架屏",
+        "pass": false,
+        "actual": "150ms=0 个，750ms=0 个（design-spec §7.8：超过 300ms 才出现）",
+        "evidence": ""
+      },
+      {
+        "id": "G4-8a",
+        "title": "倒计时三档颜色各不相同（>5min 灰黑 / ≤5min 琥珀 / ≤1min 红）",
+        "pass": false,
+        "actual": ">5 分钟:undefined → ≤5 分钟:undefined → ≤1 分钟:undefined",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-timing",
+    "at": "2026-12-07T12:26:11.702Z",
+    "results": [
+      {
+        "id": "G4-1c",
+        "title": "骨架屏时序：请求刚开始不闪屏，>300ms 后出现骨架屏（.sk-row）",
+        "pass": true,
+        "actual": "150ms=0 个，750ms=20 个（design-spec §7.8：超过 300ms 才出现）",
+        "evidence": ""
+      },
+      {
+        "id": "G4-8a",
+        "title": "倒计时三档颜色各不相同（>5min 灰黑 / ≤5min 琥珀 / ≤1min 红）",
+        "pass": true,
+        "actual": ">5 分钟:rgb(31, 41, 55) → ≤5 分钟:rgb(245, 158, 11) → ≤1 分钟:rgb(220, 38, 38)",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-spec",
+    "at": "2026-12-07T12:29:53.767Z",
+    "results": [
+      {
+        "id": "G4-13",
+        "title": "界面不出现「实体/槽位/锁/事务」等技术词（P1/P2/P4/P6/P8/P9）",
+        "pass": true,
+        "actual": "6 个页面扫描干净",
+        "evidence": ""
+      },
+      {
+        "id": "G4-14",
+        "title": "每页页脚都有「界面数据均为课程演示数据」水印",
+        "pass": true,
+        "actual": "全部有水印",
+        "evidence": ""
+      },
+      {
+        "id": "G4-17",
+        "title": "非首页都有「← 返回」文字链接",
+        "pass": false,
+        "actual": "P6 我的订单,P8 候补,P9 常用乘车人",
+        "evidence": ""
+      },
+      {
+        "id": "G4-13b",
+        "title": "管理端 5 页无技术词泄漏",
+        "pass": true,
+        "actual": "干净",
+        "evidence": ""
+      },
+      {
+        "id": "G4-11",
+        "title": "「一页只有一个蓝色实心主按钮」（design-spec §7.1 硬规则）",
+        "pass": true,
+        "actual": "各页均 ≤1 个",
+        "evidence": ""
+      },
+      {
+        "id": "G4-18",
+        "title": "1440px 宽无横向滚动，内容区 ≤1200",
+        "pass": true,
+        "actual": "scrollWidth=1440，卡片宽=1152",
+        "evidence": ""
+      },
+      {
+        "id": "G4-18b",
+        "title": "最小可用宽度 1280：允许横向滚动但不破版",
+        "pass": true,
+        "actual": "scrollWidth=1280，卡片溢出=false",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "bug5",
+    "at": "2026-12-07T12:31:34.592Z",
+    "results": [
+      {
+        "id": "BUG-05b",
+        "title": "反向查询被拒后仍能点旧结果下单，且带的是旧区间",
+        "pass": true,
+        "actual": "http://localhost:5173/?x=0.5433467914442144#/confirm?train=G1&date=2026-12-07&a=0&b=3",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "occ",
+    "at": "2026-12-07T12:42:27.673Z",
+    "results": [
+      {
+        "id": "G3-2e",
+        "title": "⭐答辩核心证据：3车05A 一行内三段互不重叠占用（张*/李*/王*）",
+        "pass": true,
+        "actual": "3车05A | 张* · #1023 北京 → 济南　已支付 | 李* · #1024 济南 → 南京　已支付 | 王* · #1025 南京 → 上海　已支付 | 有占用",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4e",
+        "title": "同一座位不同区间可售数（状态列）",
+        "pass": true,
+        "actual": "状态列样例： → 南京　已支付 | 王* · #1025 南京 → 上海　已支付 | 有占用",
+        "evidence": ""
+      },
+      {
+        "id": "G3-3c",
+        "title": "已退票记录以灰线呈现（区间已释放）",
+        "pass": true,
+        "actual": "灰线节点=1",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4f",
+        "title": "列头 = 相邻区段（北京→济南 / 济南→南京 / 南京→上海）",
+        "pass": true,
+        "actual": "座位号 | 北京 → 济南 | 济南 → 南京 | 南京 → 上海 | 状态",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "proof2",
+    "at": "2026-12-07T12:43:40.652Z",
+    "results": [
+      {
+        "id": "BASE",
+        "title": "干净库基线：北京→上海 出 3 趟车次、无 JS 错误",
+        "pass": true,
+        "actual": "行数=3，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01",
+        "title": "⭐新增合法但站数少于查询区间的车次后，查票列表渲染中断（0 行 + JS TypeError）",
+        "pass": true,
+        "actual": "行数：基线 3 → 新增后 3；JS 错误 0 条：",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01-规避",
+        "title": "停运该车次后查票恢复（说明是它引起，也说明当前没有别的兜底）",
+        "pass": true,
+        "actual": "行数=3，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-01b",
+        "title": "3 站车次（缺 上海）同样触发查票崩溃",
+        "pass": true,
+        "actual": "行数=3，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "G3-2e",
+        "title": "⭐占用表：G1 3车05A 一行里三段互不重叠占用（张*/李*/王*）——答辩核心证据",
+        "pass": true,
+        "actual": "行数=24；05A 行=3车05A | 张* · #1023 北京 → 济南　已支付 | 李* · #1024 济南 → 南京　已支付 | 王* · #1025 南京 → 上海　已支付 | 有占用",
+        "evidence": ""
+      },
+      {
+        "id": "G3-3c",
+        "title": "占用表：已退票记录灰线（区间已释放）",
+        "pass": true,
+        "actual": "灰线节点=1",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A4b",
+        "title": "占用表：跨段记录「跨 N 段」/「↳ 同上」",
+        "pass": true,
+        "actual": "跨 2 段",
+        "evidence": ""
+      },
+      {
+        "id": "G4-A5b",
+        "title": "看板热力图有独立网格节点且格内带百分比",
+        "pass": true,
+        "actual": "class=topbar,bar,heat,bars,bar-row,bar-track,bar-fill,bar-val 百分比数=25",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "dbg2",
+    "at": "2026-12-07T12:44:30.528Z",
+    "results": [],
+    "pageErrors": []
+  },
+  {
+    "run": "retest2",
+    "at": "2026-12-07T12:55:19.963Z",
+    "results": [
+      {
+        "id": "BUG-10",
+        "title": "⭐改签页能列出候选车次（或给空/错误态），不能白屏",
+        "pass": false,
+        "actual": "候选按钮=0，空态/错误块=0，页面文本长度=78，JS错误=1：TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      },
+      {
+        "id": "REG-A6",
+        "title": "分段复用三口径仍正确（首尾相接可买 / 重叠拒绝 / 已退释放）",
+        "pass": false,
+        "actual": "05A [0,1)off=true [1,2)off=true [0,2)off=true；05C(已退票)off=true",
+        "evidence": ""
+      },
+      {
+        "id": "REG-CONFLICT",
+        "title": "抢座冲突横幅仍点名（座位+区间+订单号）且保留席别/乘车人",
+        "pass": true,
+        "actual": "座位 3车05A 的 北京 → 上海 这段区间刚被其他乘客抢先下单（订单 #1523），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放（05A 重新可买）",
+        "pass": false,
+        "actual": "free=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-JS",
+        "title": "整轮复测无新增 JS 运行时错误",
+        "pass": false,
+        "actual": "TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "retest2",
+    "at": "2026-12-07T12:56:58.462Z",
+    "results": [
+      {
+        "id": "BUG-10",
+        "title": "⭐改签页能列出候选车次（或给空/错误态），不能白屏",
+        "pass": true,
+        "actual": "候选按钮=2，空态/错误块=0，页面文本长度=364，JS错误=0：",
+        "evidence": ""
+      },
+      {
+        "id": "R-BUG08a",
+        "title": "改签后原车次区间在占用表呈\"已释放\"（灰线，仍可看到历史记录）",
+        "pass": true,
+        "actual": "座位 05A 行=\"3车05A | 张* · #1123 跨 3 段 北京 → 上海　已取消 | ↳ 同上（跨段占用） | ↳ 同上（跨段占用） | 全空\"",
+        "evidence": ""
+      },
+      {
+        "id": "R-BUG08b",
+        "title": "释放原因文案是否区分\"已改签\"（后端 API_Spec 用「已改签」，RUNBOOK 答辩脚本也这么说）",
+        "pass": false,
+        "actual": "占用表里出现的状态词：已取消/已退票；图例=\"● 可售 ● 已退/已取消（区间已释放） — 无人占用\"",
+        "evidence": ""
+      },
+      {
+        "id": "REG-A6",
+        "title": "分段复用三口径仍正确（首尾相接可买 / 重叠拒绝 / 已退释放）",
+        "pass": false,
+        "actual": "05A [0,1)off=true [1,2)off=true [0,2)off=true；05C(已退票)off=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-CONFLICT",
+        "title": "抢座冲突横幅仍点名（座位+区间+订单号）且保留席别/乘车人",
+        "pass": true,
+        "actual": "座位 3车05A 的 北京 → 上海 这段区间刚被其他乘客抢先下单（订单 #1223），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放（05A 重新可买）",
+        "pass": false,
+        "actual": "free=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-JS",
+        "title": "整轮复测无新增 JS 运行时错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "retest3",
+    "at": "2026-12-07T12:58:56.274Z",
+    "results": [
+      {
+        "id": "REG-A6",
+        "title": "分段复用三口径未被修坏（[0,1)占 / [1,2)可买 / [0,2)拒 / 已退票 05C 可售）",
+        "pass": false,
+        "actual": "05A: [0,1)off=true [1,2)off=true [0,2)off=true；05C off=false",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10",
+        "title": "⭐新增短途车次后改签页：候选列出或给空/错误态，不能白屏（首轮无此问题）",
+        "pass": false,
+        "actual": "候选按钮 2 → 0；空/错误块=false；页面文本长度=78；JS 错误 1 条：TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10b",
+        "title": "改签候选列表不应出现\"跑不到该区间\"的车次",
+        "pass": true,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口（未支付单）",
+        "pass": true,
+        "actual": "订单已超时取消",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放：05A 重新可买",
+        "pass": true,
+        "actual": "free=true",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "ui-a6",
+    "at": "2026-12-07T13:00:02.699Z",
+    "results": [
+      {
+        "id": "A6-0",
+        "title": "找到一个 [北京→济南) 区间可售的座位作为实验对象",
+        "pass": true,
+        "actual": "05D",
+        "evidence": ""
+      },
+      {
+        "id": "A6-1",
+        "title": "第一笔：北京→济南 下单成功（待支付即占用区间）",
+        "pass": true,
+        "actual": "订单号 HT202612071123",
+        "evidence": ""
+      },
+      {
+        "id": "A6-2",
+        "title": "⭐首尾相接可续卖：05D 已有人买 北京→济南，再查 济南→南京 仍显示可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-3",
+        "title": "⭐重叠拒绝：05D 查 北京→南京 显示已被占用、不可点",
+        "pass": true,
+        "actual": "{\"off\":true,\"disabled\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-4",
+        "title": "包含关系拒绝：05D 查 北京→上海 不可选",
+        "pass": true,
+        "actual": "{\"off\":true}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-5",
+        "title": "⭐同座位第二笔（济南→南京）下单成功，订单号 HT202612071223",
+        "pass": true,
+        "actual": "http://localhost:5173/#/pay/HT202612071223 | 两段同时卖出 → 复用成立",
+        "evidence": ""
+      },
+      {
+        "id": "A6-6",
+        "title": "第二笔成交后，[济南→上海) 与该座位第二段重叠 → 不可选",
+        "pass": true,
+        "actual": "{\"off\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（待支付）\\n济南→南京：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-7",
+        "title": "⭐已取消订单不占区间：取消第一笔后 北京→济南 该座位重新可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n济南→南京：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4e",
+        "title": "防连点：提交中按钮禁用且二次点击不产生重复订单",
+        "pass": true,
+        "actual": "提交中 disabled=true，含 05B 的行数=1",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-booking2",
+    "at": "2026-12-07T13:02:41.110Z",
+    "results": [
+      {
+        "id": "A7-8 天以上 → 0%",
+        "title": "⭐8 天以上 → 0%：弹窗档位 0% / 手续费 0 / 实退 662.5（距开车 226h）",
+        "pass": true,
+        "actual": "票价=662.5 标签=0% 手续费=0 实退=662.5 数学核对=true",
+        "evidence": ""
+      },
+      {
+        "id": "A7-48 小时以上 → 5%",
+        "title": "⭐48 小时以上 → 5%：弹窗档位 5% / 手续费 33.13 / 实退 629.37（距开车 58h）",
+        "pass": true,
+        "actual": "票价=662.5 标签=5% 手续费=33.13 实退=629.37 数学核对=true",
+        "evidence": ""
+      },
+      {
+        "id": "A7-24 小时以上 → 10%",
+        "title": "⭐24 小时以上 → 10%：弹窗档位 10% / 手续费 66.25 / 实退 596.25（距开车 34h）",
+        "pass": true,
+        "actual": "票价=662.5 标签=10% 手续费=66.25 实退=596.25 数学核对=true",
+        "evidence": ""
+      },
+      {
+        "id": "A7-已开车",
+        "title": "已发车订单的退票口径（PRD F4 未定义，看界面怎么给）",
+        "pass": true,
+        "actual": "可退，档位显示「距开车不足 24 小时，手续费 20% 票价 ¥662.5」，距现在显示「距现在 0 小时 0 分」",
+        "evidence": ""
+      },
+      {
+        "id": "A7-已开车-UI",
+        "title": "距开车时长显示合理（不能出现 0 小时 0 分 / 负数让人无法核对）",
+        "pass": false,
+        "actual": "距现在 = 距现在 0 小时 0 分",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5a",
+        "title": "改签确认弹窗写明差价方向与金额（多退少补）",
+        "pass": true,
+        "actual": "确认改签 | ✕ | 原车次 | G9　2026-12-10　¥675.00 | 新车次 | G1　北京 → 上海　08:00 开 | 席别 | 二等座（保留原席别） | 新座位 | 3车05B | 新票价 | ¥662.50 | 退还差价 ¥12.50（模拟支付，改签成功后立即结算；原区间释放，新区间按所选座位占用） | 取消 | 确认改签",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5b",
+        "title": "改签成功：订单仍「已支付」，车次已换成新车次",
+        "pass": true,
+        "actual": "URL=http://localhost:5173/#/orders",
+        "evidence": ""
+      },
+      {
+        "id": "G3-5c",
+        "title": "改签释放原区间：G1 05A 重新可买",
+        "pass": false,
+        "actual": "off=true",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6a",
+        "title": "候补登记成功（含排队位次）",
+        "pass": true,
+        "actual": "排队中 → 已兑现 / 超时作废",
+        "evidence": ""
+      },
+      {
+        "id": "G3-6b",
+        "title": "⭐候补自动兑现：变「已兑现」+ 生成待支付订单号",
+        "pass": false,
+        "actual": "排队中 → 已兑现 / 超时作废 | ",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P8c",
+        "title": "已兑现候补给「去支付」入口",
+        "pass": true,
+        "actual": "去支付",
+        "evidence": ""
+      },
+      {
+        "id": "G3-7a",
+        "title": "⭐倒计时归零自动取消（用户没点任何按钮）",
+        "pass": true,
+        "actual": "归零前倒计时=剩余时间 00:04；页面：订单已超时取消 ;; 已超时取消",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P5c",
+        "title": "超时页给「重新下单」+「查看我的订单」出口，支付方式区不可再付",
+        "pass": true,
+        "actual": "重新下单 / 查看我的订单",
+        "evidence": ""
+      },
+      {
+        "id": "A6-9",
+        "title": "超时取消后区间释放：05A 重新可买",
+        "pass": true,
+        "actual": "free=true",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4f",
+        "title": "⭐抢座冲突横幅点名（座位 05A + 区间 + 订单号）",
+        "pass": true,
+        "actual": "座位 3车05A 的 北京 → 上海 这段区间刚被其他乘客抢先下单（订单 #2123），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4g",
+        "title": "冲突后保留乘车人、清空座位、座位图自动刷新（design-spec §9）",
+        "pass": true,
+        "actual": "仍勾选乘车人=2，被抢座位 off=true，席别选中节点=1",
+        "evidence": ""
+      },
+      {
+        "id": "G5-1",
+        "title": "F5 刷新后订单条数一致（数据存 localStorage，不是内存）",
+        "pass": true,
+        "actual": "刷新前 10 行 / 刷新后 10 行",
+        "evidence": ""
+      },
+      {
+        "id": "G5-3",
+        "title": "退出再登录，历史订单仍在",
+        "pass": true,
+        "actual": "重登后 10 行",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "retest3",
+    "at": "2026-12-07T13:44:29.363Z",
+    "results": [
+      {
+        "id": "REG-A6",
+        "title": "分段复用三口径未被修坏（[0,1)占 / [1,2)可买 / [0,2)拒 / 已退票 05C 可售）",
+        "pass": false,
+        "actual": "05A: [0,1)off=true [1,2)off=true [0,2)off=true；05C off=false",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10",
+        "title": "⭐新增短途车次后改签页：候选列出或给空/错误态，不能白屏（首轮无此问题）",
+        "pass": false,
+        "actual": "候选按钮 2 → 0；空/错误块=false；页面文本长度=78；JS 错误 1 条：TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10b",
+        "title": "改签候选列表不应出现\"跑不到该区间\"的车次",
+        "pass": true,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口（未支付单）",
+        "pass": true,
+        "actual": "订单已超时取消",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放：05A 重新可买",
+        "pass": true,
+        "actual": "free=true",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "v3-a6",
+    "at": "2026-12-07T13:46:12.583Z",
+    "results": [
+      {
+        "id": "A6-A",
+        "title": "同一把 05A 的三个不同区间各被一人买走（分段复用成立）",
+        "pass": true,
+        "actual": "05A [0,1)不可售=true / [1,2)不可售=true / [2,3)不可售=true",
+        "evidence": ""
+      },
+      {
+        "id": "A6-B",
+        "title": "首尾相接不算重叠：赵六买走 05B[1,3) 后，05B[0,1) 仍可买",
+        "pass": true,
+        "actual": "05B [0,1) 不可售=false（false=可买）",
+        "evidence": ""
+      },
+      {
+        "id": "A6-C",
+        "title": "重叠必须拒绝：05B[0,2) 与赵六 [1,3) 重叠 → 不可售",
+        "pass": true,
+        "actual": "05B [0,2) 不可售=true",
+        "evidence": ""
+      },
+      {
+        "id": "A6-D",
+        "title": "已退票释放区间：刘七 05C[0,1) 已退票 → 05C[0,3) 重新可买",
+        "pass": true,
+        "actual": "05C [0,3) 不可售=false（false=可买）",
+        "evidence": ""
+      },
+      {
+        "id": "A6-E",
+        "title": "座位图 tooltip 显示每个区间的占用人（答辩证据）",
+        "pass": true,
+        "actual": "截图 /home/mengzhouyi/HighSpeedRailTicketingSystem/test-artifacts/v3-a6/a6-seatmap.png",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "retest3",
+    "at": "2026-12-07T15:12:27.731Z",
+    "results": [
+      {
+        "id": "REG-A6",
+        "title": "分段复用口径未被修坏（05A[0,1)占 / 05B[0,1)可买=与赵六[1,3)首尾相接 / 05B[0,2)拒 / 已退票 05C 可售）",
+        "pass": true,
+        "actual": "05A[0,1)off=true 05B[0,1)off=false 05B[0,2)off=true 05C[0,3)off=false",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10",
+        "title": "⭐新增短途车次后改签页：候选列出或给空/错误态，不能白屏（首轮无此问题）",
+        "pass": false,
+        "actual": "候选按钮 2 → 0；空/错误块=false；页面文本长度=78；JS 错误 1 条：TypeError: Cannot read properties of undefined (reading 'arr')",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10b",
+        "title": "改签候选列表不应出现\"跑不到该区间\"的车次",
+        "pass": true,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口（未支付单）",
+        "pass": true,
+        "actual": "订单已超时取消",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放：05A 重新可买",
+        "pass": true,
+        "actual": "free=true",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": [
+      "PAGEERROR: TypeError: Cannot read properties of undefined (reading 'arr')"
+    ]
+  },
+  {
+    "run": "retest2",
+    "at": "2026-12-07T15:17:36.152Z",
+    "results": [
+      {
+        "id": "BUG-10",
+        "title": "⭐改签页能列出候选车次（或给空/错误态），不能白屏",
+        "pass": true,
+        "actual": "候选按钮=2，空态/错误块=0，页面文本长度=364，JS错误=0：",
+        "evidence": ""
+      },
+      {
+        "id": "R-BUG08a",
+        "title": "改签后原车次区间在占用表呈\"已释放\"（灰线，仍可看到历史记录）",
+        "pass": true,
+        "actual": "座位 05A 行=\"3车05A | 张* · #1123 跨 3 段 北京 → 上海　已取消 | ↳ 同上（跨段占用） | ↳ 同上（跨段占用） | 全空\"",
+        "evidence": ""
+      },
+      {
+        "id": "R-BUG08b",
+        "title": "释放原因文案是否区分\"已改签\"（后端 API_Spec 用「已改签」，RUNBOOK 答辩脚本也这么说）",
+        "pass": false,
+        "actual": "占用表里出现的状态词：已取消/已退票；图例=\"● 可售 ● 已退/已取消（区间已释放） — 无人占用\"",
+        "evidence": ""
+      },
+      {
+        "id": "REG-A6",
+        "title": "分段复用三口径仍正确（首尾相接可买 / 重叠拒绝 / 已退释放）",
+        "pass": false,
+        "actual": "05A [0,1)off=true [1,2)off=true [0,2)off=true；05C(已退票)off=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-CONFLICT",
+        "title": "抢座冲突横幅仍点名（座位+区间+订单号）且保留席别/乘车人",
+        "pass": true,
+        "actual": "座位 3车05A 的 北京 → 上海 这段区间刚被其他乘客抢先下单（订单 #1223），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放（05A 重新可买）",
+        "pass": false,
+        "actual": "free=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-JS",
+        "title": "整轮复测无新增 JS 运行时错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "ui-a6",
+    "at": "2026-12-07T15:19:38.204Z",
+    "results": [
+      {
+        "id": "A6-0",
+        "title": "找到一个 [北京→济南) 区间可售的座位作为实验对象",
+        "pass": true,
+        "actual": "05D",
+        "evidence": ""
+      },
+      {
+        "id": "A6-1",
+        "title": "第一笔：北京→济南 下单成功（待支付即占用区间）",
+        "pass": true,
+        "actual": "订单号 HT202612071423",
+        "evidence": ""
+      },
+      {
+        "id": "A6-2",
+        "title": "⭐首尾相接可续卖：05D 已有人买 北京→济南，再查 济南→南京 仍显示可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-3",
+        "title": "⭐重叠拒绝：05D 查 北京→南京 显示已被占用、不可点",
+        "pass": true,
+        "actual": "{\"off\":true,\"disabled\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-4",
+        "title": "包含关系拒绝：05D 查 北京→上海 不可选",
+        "pass": true,
+        "actual": "{\"off\":true}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-5",
+        "title": "⭐同座位第二笔（济南→南京）下单成功，订单号 HT202612071523",
+        "pass": true,
+        "actual": "http://localhost:5173/#/pay/HT202612071523 | 两段同时卖出 → 复用成立",
+        "evidence": ""
+      },
+      {
+        "id": "A6-6",
+        "title": "第二笔成交后，[济南→上海) 与该座位第二段重叠 → 不可选",
+        "pass": true,
+        "actual": "{\"off\":true,\"tip\":\"你选的区间已被占用\\n北京→济南：张*（待支付）\\n济南→南京：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "A6-7",
+        "title": "⭐已取消订单不占区间：取消第一笔后 北京→济南 该座位重新可买",
+        "pass": true,
+        "actual": "{\"off\":false,\"tip\":\"你选的区间可售\\n北京→济南：张*（已取消）\\n济南→南京：张*（待支付）\"}",
+        "evidence": ""
+      },
+      {
+        "id": "G4-P4e",
+        "title": "防连点：提交中按钮禁用且二次点击不产生重复订单",
+        "pass": true,
+        "actual": "提交中 disabled=true，含 05B 的行数=1",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "retest3",
+    "at": "2026-12-07T15:55:50.602Z",
+    "results": [
+      {
+        "id": "REG-A6",
+        "title": "分段复用口径未被修坏（05A[0,1)占 / 05B[0,1)可买=与赵六[1,3)首尾相接 / 05B[0,2)拒 / 已退票 05C 可售）",
+        "pass": true,
+        "actual": "05A[0,1)off=true 05B[0,1)off=false 05B[0,2)off=true 05C[0,3)off=false",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10",
+        "title": "⭐新增短途车次后改签页：候选列出或给空/错误态，不能白屏（首轮无此问题）",
+        "pass": true,
+        "actual": "候选按钮 2 → 2；空/错误块=false；页面文本长度=364；JS 错误 0 条：",
+        "evidence": ""
+      },
+      {
+        "id": "BUG-10b",
+        "title": "改签候选列表不应出现\"跑不到该区间\"的车次",
+        "pass": true,
+        "actual": "G1,D3",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口（未支付单）",
+        "pass": true,
+        "actual": "订单已超时取消",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放：05A 重新可买",
+        "pass": true,
+        "actual": "free=true",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "retest2",
+    "at": "2026-12-07T15:57:25.811Z",
+    "results": [
+      {
+        "id": "BUG-10",
+        "title": "⭐改签页能列出候选车次（或给空/错误态），不能白屏",
+        "pass": true,
+        "actual": "候选按钮=2，空态/错误块=0，页面文本长度=364，JS错误=0：",
+        "evidence": ""
+      },
+      {
+        "id": "R-BUG08a",
+        "title": "改签后原车次区间在占用表呈\"已释放\"（灰线，仍可看到历史记录）",
+        "pass": true,
+        "actual": "座位 05A 行=\"3车05A | 张* · #1123 跨 3 段 北京 → 上海　已改签 | ↳ 同上（跨段占用） | ↳ 同上（跨段占用） | 全空\"",
+        "evidence": ""
+      },
+      {
+        "id": "R-BUG08b",
+        "title": "释放原因文案是否区分\"已改签\"（后端 API_Spec 用「已改签」，RUNBOOK 答辩脚本也这么说）",
+        "pass": true,
+        "actual": "占用表里出现的状态词：已取消/已改签/已退票；图例=\"● 可售 ● 已退/已取消/已改签（区间已释放） — 无人占用\"",
+        "evidence": ""
+      },
+      {
+        "id": "REG-A6",
+        "title": "分段复用三口径仍正确（首尾相接可买 / 重叠拒绝 / 已退释放）",
+        "pass": false,
+        "actual": "05A [0,1)off=true [1,2)off=true [0,2)off=true；05C(已退票)off=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-CONFLICT",
+        "title": "抢座冲突横幅仍点名（座位+区间+订单号）且保留席别/乘车人",
+        "pass": true,
+        "actual": "座位 3车05A 的 北京 → 上海 这段区间刚被其他乘客抢先下单（订单 #1223），该区间已不可售。座位图已自动刷新，请重新选座；你已选的席别和乘车人已保留。",
+        "evidence": ""
+      },
+      {
+        "id": "REG-TIMEOUT",
+        "title": "支付超时自动取消 + 重新下单出口",
+        "pass": false,
+        "actual": "",
+        "evidence": ""
+      },
+      {
+        "id": "REG-RELEASE",
+        "title": "超时后区间释放（05A 重新可买）",
+        "pass": false,
+        "actual": "free=false",
+        "evidence": ""
+      },
+      {
+        "id": "REG-JS",
+        "title": "整轮复测无新增 JS 运行时错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "dbg7",
+    "at": "2026-12-07T15:58:41.663Z",
+    "results": [
+      {
+        "id": "W-STALE",
+        "title": "过截止时间的候补，页面停留 10 秒内自动变「已作废」（2 秒兜底巡检应生效）",
+        "pass": true,
+        "actual": "停留 10s 后界面=已作废，数据层=已作废；重新进入页面后界面=已作废",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "v5-e2e",
+    "at": "2026-12-07T16:39:52.814Z",
+    "results": [
+      {
+        "id": "E2E-1",
+        "title": "乘客登录落地查票页",
+        "pass": true,
+        "actual": "http://localhost:5173/?l=0.15378537495483724#/search",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-2",
+        "title": "查票出 G1 行：区间票价 ¥662.50 + 余票",
+        "pass": true,
+        "actual": "G1 有票 \t 08:00 5小时28分 13:28 北京 → 上海 \t北京 → 上海\t¥662.50\t剩 22 张\t选座购票",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-3",
+        "title": "提交订单进支付页（HT 单号）",
+        "pass": true,
+        "actual": "order=HT20261208008323 seat=05B",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-4",
+        "title": "支付页 30 分钟倒计时 + 模拟支付标注",
+        "pass": true,
+        "actual": "剩余时间 29:57 | :57",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-5",
+        "title": "我的订单可见新单且已支付",
+        "pass": true,
+        "actual": "HT20261208008323",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-6",
+        "title": "退票报价弹窗：档位原文 + 手续费 + 距开车小时",
+        "pass": true,
+        "actual": "命中规则 | 命中",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-7",
+        "title": "改签页基线：候选列出（G9/D3）",
+        "pass": true,
+        "actual": "候选按钮=2",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-8",
+        "title": "管理端 UI 新增 2 站车次成功（真后端）",
+        "pass": true,
+        "actual": "ZT507 出现在列表=true",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-9",
+        "title": "⭐BUG-10 复测：短途车次在场改签页不白屏、候选不含它",
+        "pass": true,
+        "actual": "候选 2→2，文本长度=354，含ZT507=false，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-10",
+        "title": "UI 改签成功（差价提示/状态保持已支付）",
+        "pass": true,
+        "actual": "改签成功：新 G9，补差价 ¥12.50（模拟支付）。原车次座位区间已释放，新车次已按你选的座位重新占用区间。 | 差价",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-11",
+        "title": "⭐BUG-08 UI：占用表出现「已改签」状态词 + 图例",
+        "pass": true,
+        "actual": "状态词=已取消/已改签/已退票",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-12",
+        "title": "⭐BUG-15 UI：改签灰线带脱敏姓名（张*）",
+        "pass": true,
+        "actual": "3车07A\t 张* · #7723 跨 3 段 北京 → 上海　已改签 \t↳ 同上（跨段占用）\t↳ 同上（跨段占用）\t 全空",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-13",
+        "title": "⭐BUG-06 复测：过截止后停留页面自动变已作废（≤45s，无手动刷新）",
+        "pass": true,
+        "actual": "初始排队中=true，18s 后采样命中=true",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-14",
+        "title": "⭐BUG-04/Q1 UI：已发车订单无退票入口（提示不可退或已乘车）",
+        "pass": true,
+        "actual": "无退票按钮=true，文案命中=已乘车",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-15",
+        "title": "乘客进管理端 URL → 403 页 + 出口",
+        "pass": true,
+        "actual": "铁 | 高铁购票系统 | 查票 | 我的订单 | 候补 | 常用乘车人 | 乘客 | 张晓 | 退出登录 | 403 | 没有访问权限 | 当前账号角色为「乘客」，不能访问管理端页面。 | 返回查票页 | 切换账号 | 界面数据均为课程演示",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-16",
+        "title": "水印在、演示开关已退役（开发模式也不出现）",
+        "pass": true,
+        "actual": "水印=true 演示开关=false",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-17",
+        "title": "全程无 JS 运行时错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "v5-admin",
+    "at": "2026-12-07T16:41:10.013Z",
+    "results": [
+      {
+        "id": "ADM-1",
+        "title": "看板真数据：4 KPI + 热力图 + Top5 + 今日订单",
+        "pass": true,
+        "actual": "今日销售额 | 销售额",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-2",
+        "title": "订单管理真数据：跨用户订单列表渲染",
+        "pass": false,
+        "actual": "行数=10",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-3",
+        "title": "订单管理只读（无退票/改签操作按钮）",
+        "pass": true,
+        "actual": "首行无操作按钮",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-4",
+        "title": "两页 0 JS 错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "v5-admin",
+    "at": "2026-12-07T16:42:05.422Z",
+    "results": [
+      {
+        "id": "ADM-1",
+        "title": "看板真数据：4 KPI + 热力图 + Top5 + 今日订单",
+        "pass": true,
+        "actual": "今日销售额 | 销售额",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-2",
+        "title": "订单管理真数据：总数与库一致 + 首批渲染（渐进加载）",
+        "pass": true,
+        "actual": "共67条 首批10行",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-2b",
+        "title": "加载更多生效",
+        "pass": true,
+        "actual": "10→20 行",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-3",
+        "title": "订单管理只读（无退票/改签操作按钮）",
+        "pass": true,
+        "actual": "首行无操作按钮",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-4",
+        "title": "两页 0 JS 错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "v5-e2e",
+    "at": "2026-12-08T03:00:17.757Z",
+    "results": [
+      {
+        "id": "E2E-1",
+        "title": "乘客登录落地查票页",
+        "pass": true,
+        "actual": "http://localhost:5173/?l=0.685583253546394#/search",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-2",
+        "title": "查票出 G1 行：区间票价 ¥662.50 + 余票",
+        "pass": true,
+        "actual": "G1 有票 \t 08:00 5小时28分 13:28 北京 → 上海 \t北京 → 上海\t¥662.50\t剩 23 张\t选座购票",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-3",
+        "title": "提交订单进支付页（HT 单号）",
+        "pass": true,
+        "actual": "order=HT20261208011323 seat=05B",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-4",
+        "title": "支付页 30 分钟倒计时 + 模拟支付标注",
+        "pass": true,
+        "actual": "剩余时间 29:57 | :57",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-5",
+        "title": "我的订单可见新单且已支付",
+        "pass": true,
+        "actual": "HT20261208011323",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-6",
+        "title": "退票报价弹窗：档位原文 + 手续费 + 距开车小时",
+        "pass": true,
+        "actual": "命中规则 | 命中",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-7",
+        "title": "改签页基线：候选列出（G9/D3）",
+        "pass": true,
+        "actual": "候选按钮=2",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-8",
+        "title": "管理端 UI 新增 2 站车次成功（真后端）",
+        "pass": true,
+        "actual": "ZT748 出现在列表=true",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-9",
+        "title": "⭐BUG-10 复测：短途车次在场改签页不白屏、候选不含它",
+        "pass": true,
+        "actual": "候选 2→2，文本长度=354，含ZT748=false，JS错误=0",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-10",
+        "title": "UI 改签成功（差价提示/状态保持已支付）",
+        "pass": true,
+        "actual": "改签成功：新 G9，补差价 ¥12.50（模拟支付）。原车次座位区间已释放，新车次已按你选的座位重新占用区间。 | 差价",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-11",
+        "title": "⭐BUG-08 UI：占用表出现「已改签」状态词 + 图例",
+        "pass": true,
+        "actual": "状态词=已取消/已改签/已退票",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-12",
+        "title": "⭐BUG-15 UI：改签灰线带脱敏姓名（张*）",
+        "pass": true,
+        "actual": "3车07A\t 张* · #7723 跨 3 段 北京 → 上海　已改签 \t↳ 同上（跨段占用）\t↳ 同上（跨段占用）\t 全空",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-13",
+        "title": "⭐BUG-06 复测：过截止后停留页面自动变已作废（≤45s，无手动刷新）",
+        "pass": true,
+        "actual": "初始排队中=true，3s 后采样命中=true",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-14",
+        "title": "⭐BUG-04/Q1 UI：已发车订单无退票入口（提示不可退或已乘车）",
+        "pass": true,
+        "actual": "无退票按钮=true，文案命中=已乘车",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-15",
+        "title": "乘客进管理端 URL → 403 页 + 出口",
+        "pass": true,
+        "actual": "铁 | 高铁购票系统 | 查票 | 我的订单 | 候补 | 常用乘车人 | 乘客 | 张晓 | 退出登录 | 403 | 没有访问权限 | 当前账号角色为「乘客」，不能访问管理端页面。 | 返回查票页 | 切换账号 | 界面数据均为课程演示",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-16",
+        "title": "水印在、演示开关已退役（开发模式也不出现）",
+        "pass": true,
+        "actual": "水印=true 演示开关=false",
+        "evidence": ""
+      },
+      {
+        "id": "E2E-17",
+        "title": "全程无 JS 运行时错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  },
+  {
+    "run": "v5-admin",
+    "at": "2026-12-08T03:00:30.935Z",
+    "results": [
+      {
+        "id": "ADM-1",
+        "title": "看板真数据：4 KPI + 热力图 + Top5 + 今日订单",
+        "pass": true,
+        "actual": "今日销售额 | 销售额",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-2",
+        "title": "订单管理真数据：总数与库一致 + 首批渲染（渐进加载）",
+        "pass": true,
+        "actual": "共97条 首批10行",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-2b",
+        "title": "加载更多生效",
+        "pass": true,
+        "actual": "10→20 行",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-3",
+        "title": "订单管理只读（无退票/改签操作按钮）",
+        "pass": true,
+        "actual": "首行无操作按钮",
+        "evidence": ""
+      },
+      {
+        "id": "ADM-4",
+        "title": "两页 0 JS 错误",
+        "pass": true,
+        "actual": "0 条",
+        "evidence": ""
+      }
+    ],
+    "pageErrors": []
+  }
+]
