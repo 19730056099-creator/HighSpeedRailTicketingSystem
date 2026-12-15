@@ -158,3 +158,67 @@ CREATE TABLE IF NOT EXISTS `op_log` (
   PRIMARY KEY (`id`),
   KEY `idx_order` (`order_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志';
+
+-- =====================================================================
+-- 以下为「全国铁路数据」三张表（作业 1 第 3 题：上网获取全国数据并导入）
+-- 数据来源与导入方式见 backend/data/national/SOURCE.md 与
+-- backend/scripts/import_national_data.py。与核心业务表解耦，不影响 G1/G9/D3 演示线路。
+-- =====================================================================
+
+-- 11. 全国铁路车站（12306 官方站名表 station_name.js，约 3400+ 条）
+CREATE TABLE IF NOT EXISTS `rail_station` (
+  `id`           BIGINT       NOT NULL AUTO_INCREMENT,
+  `telecode`     VARCHAR(16)  NOT NULL COMMENT '电报码/三字码，如 BJP',
+  `name`         VARCHAR(32)  NOT NULL COMMENT '车站名称',
+  `pinyin`       VARCHAR(64)  NULL COMMENT '拼音全拼',
+  `pinyin_abbr`  VARCHAR(32)  NULL COMMENT '拼音缩写',
+  `initial`      VARCHAR(32)  NULL COMMENT '拼音首字母',
+  `city_code`    VARCHAR(16)  NULL COMMENT '所属城市代码',
+  `city_name`    VARCHAR(32)  NULL COMMENT '所属城市',
+  `seq`          INT          NULL COMMENT '12306 站表序号',
+  `source`       VARCHAR(32)  NOT NULL DEFAULT '12306-station_name.js',
+  `source_date`  VARCHAR(8)   NOT NULL DEFAULT '' COMMENT '数据快照日期 YYYYMMDD',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_telecode` (`telecode`),
+  KEY `idx_name` (`name`),
+  KEY `idx_city` (`city_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='全国铁路车站（12306 官方站名表）';
+
+-- 12. 全国列车车次（12306 车次详情公开数据快照，约 1 万+ 车次）
+CREATE TABLE IF NOT EXISTS `national_train` (
+  `id`             BIGINT       NOT NULL AUTO_INCREMENT,
+  `train_no`       VARCHAR(32)  NOT NULL COMMENT '12306 内部车次号，如 24000000G10L',
+  `code`           VARCHAR(32)  NOT NULL COMMENT '对外车次号，如 G1 或 G1013/G1016',
+  `primary_code`   VARCHAR(16)  NOT NULL COMMENT '主车次号（code 第一个）',
+  `train_class`    VARCHAR(16)  NULL COMMENT '高速/动车/快速/普快等',
+  `start_station`  VARCHAR(32)  NOT NULL COMMENT '始发站',
+  `end_station`    VARCHAR(32)  NOT NULL COMMENT '终到站',
+  `start_time`     VARCHAR(5)   NULL COMMENT '始发时刻 HH:mm',
+  `end_time`       VARCHAR(5)   NULL COMMENT '终到时刻 HH:mm',
+  `stop_count`     INT          NOT NULL COMMENT '经停站数量',
+  `running_time`   VARCHAR(16)  NULL COMMENT '全程历时 HH:mm',
+  `source`         VARCHAR(32)  NOT NULL DEFAULT '12306-train-detail',
+  `source_date`    VARCHAR(8)   NOT NULL DEFAULT '' COMMENT '数据快照日期 YYYYMMDD',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_train_no` (`train_no`),
+  KEY `idx_primary_code` (`primary_code`),
+  KEY `idx_start_end` (`start_station`, `end_station`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='全国列车车次（12306 车次详情快照）';
+
+-- 13. 全国列车经停站明细（一条 = 某车次某站序，含到发时刻/跨日/累计历时）
+CREATE TABLE IF NOT EXISTS `national_train_stop` (
+  `id`              BIGINT       NOT NULL AUTO_INCREMENT,
+  `train_id`        BIGINT       NOT NULL COMMENT 'national_train.id',
+  `seq`             INT          NOT NULL COMMENT '站序 1..n',
+  `station_name`    VARCHAR(32)  NOT NULL COMMENT '站名',
+  `station_no`      VARCHAR(4)   NULL COMMENT '12306 站序编号 01/02…',
+  `arrive_day`      VARCHAR(8)   NULL COMMENT '当日/次日/第三日/第四日',
+  `arrive_day_diff` INT          NULL COMMENT '到达跨天数 0..3',
+  `arr_time`        VARCHAR(5)   NULL COMMENT '到达时刻 HH:mm（始发站为 NULL）',
+  `dep_time`        VARCHAR(5)   NULL COMMENT '出发时刻 HH:mm（终到站为 NULL）',
+  `running_time`    VARCHAR(16)  NULL COMMENT '累计历时 HH:mm',
+  `is_start`        TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '1=始发站',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_train_seq` (`train_id`, `seq`),
+  KEY `idx_station` (`station_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='全国列车经停站明细（12306 车次详情快照）';

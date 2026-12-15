@@ -1,8 +1,11 @@
 # 高铁购票系统 · 前端
 
 Vue 3 + Vite + vue-router（hash 路由）。**已接真实后端**（INT-01，2026-12-08 学员确认）：
-统一请求层 `src/api/index.js` 走 `http://localhost:8080/api`（契约见 `backend/API_Spec.md`），
-页面代码不感知数据来源；`src/api/mock.js` 保留为演示层参考实现，仅供 `check:smoke` 做业务规则回归，页面不再使用。
+统一请求层 `src/api/index.js` 默认走真实后端 `http://localhost:8080/api`（契约见 `backend/API_Spec.md`），
+页面代码不感知数据来源；**当后端不可用（网络失败/超时）或后端数据库未正常运行（HTTP 5xx）时，
+请求层会自动降级到 `src/api/mock.js` 的本地 Mock 演示数据**（localStorage，`store.mockMode=true`），
+页面顶部显示黄色提示条并提供“重试连接后端”按钮；业务错误（4xx：座位冲突/权限/状态不允许等）
+不会降级，仍按原错误码返回页面。降级一旦触发即锁定至本次页面刷新，刷新后重新尝试真实后端。
 
 依据：`design/PRD.md`、`design/design-spec.md`、`design/ui-flow.md`、`design/ui-prototype.html`（UI 验收已通过）。
 给后端的接口需求见工作区根目录 `frontend-api-needs.md`。
@@ -31,9 +34,11 @@ npm run check:rules   # 纯业务规则：区间冲突/首尾相接/退票释放
 npm run check:smoke   # 演示层（mock）全流程回归：登录→查票→冲突→下单→支付→退票→候补兑现→超时→改签→管理端
                       # 含 BUG-01/02/03/06/08/10 与 Q1（开车后不可退票）回归用例
                       # 时间无关：退票/候补用例用“明天”的车，任何时刻跑都成立（2026-12-08 修复）
+node scripts/fallback-check.mjs   # 作业 1-2：模拟后端不可用，验证请求层自动降级 mock 并能跑通全流程
+node scripts/integration-check.mjs # 可选：真实后端全链路联调（需先启动后端；Node 用 VITE_API_BASE 指定地址）
 ```
 
-注意：两个自检跑的是 mock 参考实现（Node + localStorage 垫片），验证业务规则口径；
+注意：`check:rules` / `check:smoke` / `fallback-check` 跑的是 mock 参考实现（Node + localStorage 垫片），验证业务规则与降级链路；
 **真实后端链路由测试岗的接口/并发脚本取证**（test-scripts/）。
 
 ## 目录
@@ -41,7 +46,7 @@ npm run check:smoke   # 演示层（mock）全流程回归：登录→查票→�
 ```
 src/
   api/index.js      统一请求层（真实后端 fetch + token + 错误码转 ApiError）
-  api/mock.js       演示层参考实现（页面不再使用；check:smoke 回归用）
+  api/mock.js       本地 Mock 演示层：后端/数据库不可用时自动降级使用；check:smoke / fallback-check 回归用
   rules.js          纯业务规则（无浏览器依赖，可单测）
   utils.js          金额/日期/脱敏等格式化（design-spec §10 文案规范）
   store.js          全局状态：登录会话、Toast、跨页横幅、sweepTick 刷新信号

@@ -4,6 +4,9 @@
    跑完输出 CLEANUP 清单，用 SQL 清理临时订单/车次/候补，保证演示库回到原样。 */
 import assert from 'node:assert/strict'
 
+/* Node 里没有 Vite 的 import.meta.env，用 process.env.VITE_API_BASE 指向本机真实后端；
+   若后端不可用，api 层会自动降级到 mock —— 本脚本末尾断言必须走真实链路（store.mockMode=false）。 */
+process.env.VITE_API_BASE = process.env.VITE_API_BASE || 'http://localhost:8080/api'
 const mem = new Map()
 globalThis.localStorage = {
   getItem: k => (mem.has(k) ? mem.get(k) : null),
@@ -11,6 +14,7 @@ globalThis.localStorage = {
   removeItem: k => mem.delete(k)
 }
 const { api } = await import('../src/api/index.js')
+const { store } = await import('../src/store.js')
 const { fmtDate } = await import('../src/utils.js')
 
 const plus = d => fmtDate(Date.now() + d * 86400000)
@@ -185,5 +189,6 @@ await api.login('passenger', '123456')
 if (others.length) await code(() => api.getOrder(others[0].id), 'FORBIDDEN')
 ok('越权 403（乘客→管理端 / 乘客→他人订单）')
 
-console.log('\n✓ 联调自检全部通过（真实后端 + 页面同款请求层）')
+assert.equal(store.mockMode, false, '真实后端可用时不应降级到 mock（请先启动后端并确认 /api/health）')
+console.log('\n✓ 联调自检全部通过（真实后端 + 页面同款请求层，未触发 mock 降级）')
 console.log('CLEANUP=' + JSON.stringify(created))

@@ -126,3 +126,33 @@ SQL
 7. **改签**：已支付订单 → 选新车次 → 差价多退少补 → 原区间灰线"已改签"。
 8. **并发（A2/A3）**：两个浏览器窗口同时提交同一座位同区间 → 一成一败，败方收到 SEAT_CONFLICT 点名订单号；或跑并发脚本（测试岗产出）。
 9. **看板**：管理员登录 → 今日销售额/上座率/热门线路。
+
+
+## 10. 全国铁路数据导入（作业 1 第 3 题）
+
+数据快照与来源说明见 `backend/data/national/SOURCE.md`（12306 官方站名表 + 全国车次详情）。
+导入脚本已随仓库提供，会把数据写入 `rail_station`（3,423 行）、`national_train`（10,810 行）、
+`national_train_stop`（103,274 行）；脚本自动读取 `backend/.env` 的数据库连接，无需手填密码：
+
+```bash
+# 在仓库根目录执行（依赖本机 mysql 客户端；无需 Python 第三方库）
+python3 backend/scripts/import_national_data.py
+```
+
+输出末尾会打印三张表行数、覆盖城市数、车次类型分布与 G1 样例校验。脚本幂等，可重复执行；
+**不会**动 `train/train_stop/train_price/orders/...` 等核心业务表。注意 §5 重置演示数据
+只清空核心业务表，全国数据三张表不受影响、无需重新导入。
+
+手工核对示例：
+
+```sql
+SELECT COUNT(*) FROM rail_station;          -- 3423
+SELECT COUNT(*) FROM national_train;        -- 10810
+SELECT COUNT(*) FROM national_train_stop;   -- 103274
+SELECT code, start_station, start_time, end_station, end_time, stop_count
+  FROM national_train WHERE primary_code='G1' LIMIT 1;
+SELECT seq, station_name, arr_time, dep_time
+  FROM national_train_stop
+ WHERE train_id=(SELECT id FROM national_train WHERE primary_code='G1' ORDER BY id LIMIT 1)
+ ORDER BY seq;
+```

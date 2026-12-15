@@ -21,10 +21,23 @@ watch(() => store.session, s => {
 let timer = null
 onMounted(() => { timer = setInterval(() => { store.sweepTick++ }, 5000) })
 onUnmounted(() => clearInterval(timer))
+
+/* 作业 1-2：后端/数据库不可用时 api 层会降级到本地 Mock 数据，这里给出显式提示；
+   刷新页面后重新尝试真实后端。 */
+function retryReal() {
+  window.location.reload()
+}
 </script>
 
 <template>
   <TopBar v-if="store.session" />
+  <div v-if="store.mockMode" class="container" style="padding-top:12px">
+    <div class="banner warn">
+      <div>后端或数据库暂不可用，当前已自动切换为 <b>本地 Mock 演示数据</b>（数据保存在浏览器，不写入 MySQL）。
+        后端恢复后点击右侧按钮刷新重试。</div>
+      <button class="btn sm" style="margin-left:auto;white-space:nowrap" @click="retryReal">重试连接后端</button>
+    </div>
+  </div>
   <main class="container">
     <router-view />
   </main>

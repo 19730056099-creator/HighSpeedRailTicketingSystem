@@ -1,6 +1,6 @@
 # 高铁购票系统 · 数据库设计说明（DB_Schema.md）
 
-> 版本：v1.3（v1.2 + BUG-22：候补号统一 HB+4 位零填充 id，种子 HB0001/HB0002，详见 §6 waitlist.code）｜ DDL：`backend/src/main/resources/schema.sql`（幂等，启动自动执行）
+> 版本：v1.4（v1.3 + 作业 1：新增 rail_station / national_train / national_train_stop 三张全国铁路数据表，详见 §2.1）｜ DDL：`backend/src/main/resources/schema.sql`（幂等，启动自动执行）
 > 引擎 InnoDB，字符集 utf8mb4。答辩时"表间关系"照本文讲。
 
 ---
@@ -19,7 +19,7 @@ orders 1 ─ n seat_occupancy        （一单占多个座位段）
 orders 1 ─ n op_log                （一单多条操作流水）
 ```
 
-## 2. 表清单（10 张）
+## 2. 表清单（核心业务 10 张 + 全国数据 3 张 = 13 张）
 
 | 表 | 行数级 | 存什么 | 类比 |
 |---|---|---|---|
@@ -33,6 +33,21 @@ orders 1 ─ n op_log                （一单多条操作流水）
 | **`seat_occupancy`** ⭐ | 千级 | 车次×日期×席别×座位×区间 `[a,b)`×订单 | **椅子分段出租登记簿** |
 | `waitlist` | 十级 | 候补（区间、席别、截止、按 created_at 排队） | 等位叫号单 |
 | `op_log` | 万级 | 登录/下单/支付/退票/改签/超时操作日志 | 操作流水簿 |
+| `rail_station` | 3,423 | 全国铁路车站（12306 官方站名表：站名/电报码/拼音/城市） | 全国站名簿 |
+| `national_train` | 10,810 | 全国列车车次（12306 车次详情快照：车次号/类型/起终点/首末时刻/站数/历时） | 全国列车目录 |
+| `national_train_stop` | 103,274 | 全国列车经停站明细（站序/站名/到发时刻/跨日/累计历时） | 全国时刻表 |
+
+### 2.1 全国数据表（作业 1 第 3 题：上网获取全国数据导入）
+
+- 数据来源：12306 官方站名表 `station_name.js`（3,423 站）+ GitHub 开源项目
+  `HerbertHe/cr-12306-train-info` Release `data-20260617` 的全国车次详情快照
+  （10,810 车次 / 103,274 条经停站）。原始快照与 SHA-256 见
+  `backend/data/national/SOURCE.md`。
+- 导入方式：`python3 backend/scripts/import_national_data.py`（读 `backend/.env` 连库，
+  幂等：先 TRUNCATE 三张全国表再整批写入；不触碰核心业务表）。
+- 三张全国数据表与核心业务表（`train` / `train_stop` / `train_price`）**相互独立**：
+  核心业务继续使用北京→济南→南京→上海四站演示线路；全国数据用于作业 1 的数据导入与
+  SQL 查询展示（如按站名查经停车次、按城市统计车站数、车次类型分布等）。
 
 ## 3. 核心表 `seat_occupancy`（分段复用的实现基础）
 
