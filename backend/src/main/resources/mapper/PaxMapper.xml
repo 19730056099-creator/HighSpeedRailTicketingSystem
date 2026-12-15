@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsr.mapper.PaxMapper">
+
+  <select id="findByOwner" resultType="com.hsr.model.PaxRow">
+    SELECT id, owner_id AS ownerId, name, type, idno, phone, self
+    FROM passenger
+    WHERE owner_id = #{ownerId}
+    ORDER BY self DESC, id
+  </select>
+
+  <select id="findById" resultType="com.hsr.model.PaxRow">
+    SELECT id, owner_id AS ownerId, name, type, idno, phone, self
+    FROM passenger
+    WHERE id = #{id}
+  </select>
+
+  <insert id="insert" parameterType="com.hsr.model.PaxRow" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO passenger (owner_id, name, type, idno, phone, self)
+    VALUES (#{ownerId}, #{name}, #{type}, #{idno}, #{phone}, #{self})
+  </insert>
+
+  <update id="update" parameterType="com.hsr.model.PaxRow">
+    UPDATE passenger
+    SET name = #{name}, type = #{type}, idno = #{idno}, phone = #{phone}
+    WHERE id = #{id}
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM passenger WHERE id = #{id}
+  </delete>
+
+</mapper>

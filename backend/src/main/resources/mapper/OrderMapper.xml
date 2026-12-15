@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsr.mapper.OrderMapper">
+
+  <resultMap id="orderRow" type="com.hsr.model.OrderRow">
+    <id property="id" column="id"/>
+    <result property="code" column="code"/>
+    <result property="userId" column="user_id"/>
+    <result property="trainId" column="train_id"/>
+    <result property="trainNo" column="train_no"/>
+    <result property="cls" column="cls"/>
+    <result property="a" column="a"/>
+    <result property="b" column="b"/>
+    <result property="amount" column="amount"/>
+    <result property="status" column="status"/>
+    <result property="departAt" column="depart_at"/>
+    <result property="travelDate" column="travel_date"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="expireAt" column="expire_at"/>
+    <result property="paidAt" column="paid_at"/>
+    <result property="refundFee" column="refund_fee"/>
+    <result property="refundBack" column="refund_back"/>
+    <result property="refundTierLabel" column="refund_tier_label"/>
+    <result property="rebookFromTrain" column="rebook_from_train"/>
+    <result property="rebookDiff" column="rebook_diff"/>
+    <result property="rebookAt" column="rebook_at"/>
+    <result property="username" column="username"/>
+  </resultMap>
+
+  <sql id="cols">
+    o.id, o.code, o.user_id, o.train_id, o.train_no, o.cls, o.a, o.b, o.amount, o.status,
+    o.depart_at, o.travel_date, o.created_at, o.expire_at, o.paid_at,
+    o.refund_fee, o.refund_back, o.refund_tier_label,
+    o.rebook_from_train, o.rebook_diff, o.rebook_at,
+    u.username AS username
+  </sql>
+
+  <insert id="insert" parameterType="com.hsr.model.OrderRow" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO orders (code, user_id, train_id, train_no, cls, a, b, amount, status,
+                        depart_at, travel_date, created_at, expire_at, paid_at)
+    VALUES (#{code}, #{userId}, #{trainId}, #{trainNo}, #{cls}, #{a}, #{b}, #{amount}, #{status},
+            #{departAt}, #{travelDate}, #{createdAt}, #{expireAt}, #{paidAt})
+  </insert>
+
+  <!-- 行锁订单：支付/取消/退票/改签的并发互斥 -->
+  <select id="lockByCode" resultMap="orderRow">
+    SELECT <include refid="cols"/>
+    FROM orders o JOIN `user` u ON u.id = o.user_id
+    WHERE o.code = #{code}
+    FOR UPDATE
+  </select>
+
+  <select id="findByCode" resultMap="orderRow">
+    SELECT <include refid="cols"/>
+    FROM orders o JOIN `user` u ON u.id = o.user_id
+    WHERE o.code = #{code}
+  </select>
+
+  <select id="findMine" resultMap="orderRow">
+    SELECT <include refid="cols"/>
+    FROM orders o JOIN `user` u ON u.id = o.user_id
+    WHERE o.user_id = #{userId}
+    <if test="status != null and status != '' and status != '全部'">
+      AND o.status = #{status}
+    </if>
+    <if test="from != null and from != ''">
+      AND o.travel_date &gt;= #{from}
+    </if>
+    <if test="to != null and to != ''">
+      AND o.travel_date &lt;= #{to}
+    </if>
+    ORDER BY o.created_at DESC, o.id DESC
+  </select>
+
+  <select id="findAdmin" resultMap="orderRow">
+    SELECT <include refid="cols"/>
+    FROM orders o JOIN `user` u ON u.id = o.user_id
+    <where>
+      <if test="q != null and q != ''">
+        (o.code LIKE CONCAT('%', #{q}, '%')
+         OR u.username LIKE CONCAT('%', #{q}, '%')
+         OR EXISTS (SELECT 1 FROM order_passenger op
+                    WHERE op.order_id = o.id AND op.name LIKE CONCAT('%', #{q}, '%')))
+      </if>
+      <if test="status != null and status != '' and status != '全部'">
+        AND o.status = #{status}
+      </if>
+      <if test="dayStart != null">
+        AND o.created_at &gt;= #{dayStart} AND o.created_at &lt; #{dayEnd}
+      </if>
+    </where>
+    ORDER BY o.created_at DESC, o.id DESC
+  </select>
+
+  <select id="findPaxes" resultType="com.hsr.model.OrderPaxRow">
+    SELECT id, order_id AS orderId, pax_id AS paxId, name, idno, seat
+    FROM order_passenger
+    WHERE order_id = #{orderId}
+    ORDER BY id
+  </select>
+
+  <insert id="insertPax" useGeneratedKeys="true" keyProperty="id" parameterType="com.hsr.model.OrderPaxRow">
+    INSERT INTO order_passenger (order_id, pax_id, name, idno, seat)
+    VALUES (#{p.orderId}, #{p.paxId}, #{p.name}, #{p.idno}, #{p.seat})
+  </insert>
+
+  <update id="updatePaxSeat">
+    UPDATE order_passenger SET seat = #{seat} WHERE id = #{id}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE orders SET status = #{status} WHERE id = #{id}
+  </update>
+
+  <update id="updatePay">
+    UPDATE orders SET status = #{status}, paid_at = #{paidAt} WHERE id = #{id}
+  </update>
+
+  <update id="updateRefund">
+    UPDATE orders SET status = #{status}, refund_fee = #{refundFee},
+                     refund_back = #{refundBack}, refund_tier_label = #{refundTierLabel}
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateRebook">
+    UPDATE orders SET train_id = #{trainId}, train_no = #{trainNo}, a = #{a}, b = #{b},
+                     amount = #{amount}, depart_at = #{departAt}, travel_date = #{travelDate},
+                     rebook_from_train = #{rebookFromTrain}, rebook_diff = #{rebookDiff},
+                     rebook_at = #{rebookAt}, status = #{status}
+    WHERE id = #{id}
+  </update>
+
+  <!-- 订单号回填：code 依赖自增 id，先插临时号拿 id，再回填正式号（同一事务内原子） -->
+  <update id="updateCode">
+    UPDATE orders SET code = #{code} WHERE id = #{id}
+  </update>
+
+  <select id="countAll" resultType="int">
+    SELECT COUNT(*) FROM orders
+  </select>
+
+  <!-- sweep：过期待支付 -->
+  <select id="findExpiredPending" resultMap="orderRow">
+    SELECT <include refid="cols"/>
+    FROM orders o JOIN `user` u ON u.id = o.user_id
+    WHERE o.status = '待支付' AND o.expire_at &lt;= #{now}
+  </select>
+
+  <!-- sweep：已支付且开车超过 1 小时 → 已乘车 -->
+  <select id="findRideDue" resultMap="orderRow">
+    SELECT <include refid="cols"/>
+    FROM orders o JOIN `user` u ON u.id = o.user_id
+    WHERE o.status = '已支付' AND o.depart_at + 3600000 &lt;= #{now}
+  </select>
+
+</mapper>

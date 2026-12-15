@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsr.mapper.TrainMapper">
+
+  <resultMap id="trainAgg" type="com.hsr.model.TrainAgg">
+    <id property="id" column="id"/>
+    <result property="no" column="no"/>
+    <result property="status" column="status"/>
+  </resultMap>
+
+  <select id="selectAll" resultMap="trainAgg">
+    SELECT id, no, status FROM train ORDER BY id
+  </select>
+
+  <select id="selectByNo" resultMap="trainAgg">
+    SELECT id, no, status FROM train WHERE no = #{no}
+  </select>
+
+  <select id="selectById" resultMap="trainAgg">
+    SELECT id, no, status FROM train WHERE id = #{id}
+  </select>
+
+  <select id="selectStops" resultType="com.hsr.model.TrainAgg$Stop">
+    SELECT name, arr, dep FROM train_stop WHERE train_id = #{trainId} ORDER BY seq
+  </select>
+
+  <!-- 每行 { cls, seg, price }，service 端拼装成 Map<cls, double[]> -->
+  <select id="selectPrices" resultType="map">
+    SELECT cls, seg, price FROM train_price WHERE train_id = #{trainId} ORDER BY cls, seg
+  </select>
+
+  <!-- ⭐ 两级锁第一级：车次行锁（关售票窗口）。所有动 seat_occupancy 的事务从这里开始。 -->
+  <select id="lockById" resultType="java.lang.Long">
+    SELECT id FROM train WHERE id = #{id} FOR UPDATE
+  </select>
+
+  <insert id="insertTrain">
+    INSERT INTO train (no, status) VALUES (#{no}, #{status})
+  </insert>
+
+  <insert id="insertStop">
+    INSERT INTO train_stop (train_id, seq, name, arr, dep)
+    VALUES (#{trainId}, #{seq}, #{name}, #{arr}, #{dep})
+  </insert>
+
+  <insert id="insertPrice">
+    INSERT INTO train_price (train_id, cls, seg, price)
+    VALUES (#{trainId}, #{cls}, #{seg}, #{price})
+  </insert>
+
+  <update id="updateStatus">
+    UPDATE train SET status = #{status} WHERE no = #{no}
+  </update>
+
+  <delete id="deleteStops">
+    DELETE FROM train_stop WHERE train_id = #{trainId}
+  </delete>
+
+  <delete id="deletePrices">
+    DELETE FROM train_price WHERE train_id = #{trainId}
+  </delete>
+
+</mapper>

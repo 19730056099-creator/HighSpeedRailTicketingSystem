@@ -1,0 +1,32 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: hsr-backend
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:hsr_ticketing}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:hsr_app}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always            # 每次启动执行 schema.sql（全部 IF NOT EXISTS，幂等）
+      continue-on-error: false
+  jackson:
+    default-property-inclusion: always
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt-secret: ${JWT_SECRET:hsr-demo-secret-please-change-me-32chars!}
+  jwt-ttl-hours: 24
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  seed-on-start: true         # orders 表为空时自动写入课程演示种子数据
+
+logging:
+  level:
+    com.hsr: INFO

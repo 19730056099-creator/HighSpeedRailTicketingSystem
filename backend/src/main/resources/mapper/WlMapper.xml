@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsr.mapper.WlMapper">
+
+  <resultMap id="wlRow" type="com.hsr.model.WlRow">
+    <id property="id" column="id"/>
+    <result property="code" column="code"/>
+    <result property="userId" column="user_id"/>
+    <result property="fromName" column="from_name"/>
+    <result property="toName" column="to_name"/>
+    <result property="a" column="a"/>
+    <result property="b" column="b"/>
+    <result property="travelDate" column="travel_date"/>
+    <result property="cls" column="cls"/>
+    <result property="deadline" column="deadline"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="status" column="status"/>
+    <result property="fulfilledOrderId" column="fulfilled_order_id"/>
+    <result property="fulfilledOrderCode" column="fulfilled_order_code"/>
+  </resultMap>
+
+  <sql id="sel">
+    SELECT w.id, w.code, w.user_id, w.from_name, w.to_name, w.a, w.b, w.travel_date, w.cls,
+           w.deadline, w.created_at, w.status, w.fulfilled_order_id,
+           o.code AS fulfilled_order_code
+    FROM waitlist w
+    LEFT JOIN orders o ON o.id = w.fulfilled_order_id
+  </sql>
+
+  <insert id="insert" parameterType="com.hsr.model.WlRow" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO waitlist (code, user_id, from_name, to_name, a, b, travel_date, cls,
+                          deadline, created_at, status, fulfilled_order_id)
+    VALUES (#{code}, #{userId}, #{fromName}, #{toName}, #{a}, #{b}, #{travelDate}, #{cls},
+            #{deadline}, #{createdAt}, #{status}, #{fulfilledOrderId})
+  </insert>
+
+  <select id="findAll" resultMap="wlRow">
+    SELECT w.id, w.code, w.user_id, w.from_name, w.to_name, w.a, w.b, w.travel_date, w.cls,
+           w.deadline, w.created_at, w.status, w.fulfilled_order_id,
+           o.code AS fulfilled_order_code
+    FROM waitlist w
+    LEFT JOIN orders o ON o.id = w.fulfilled_order_id
+    ORDER BY w.created_at DESC, w.id DESC
+  </select>
+
+  <select id="findByUser" resultMap="wlRow">
+    <include refid="sel"/>
+    WHERE w.user_id = #{userId}
+    ORDER BY w.created_at DESC, w.id DESC
+  </select>
+
+  <select id="findById" resultMap="wlRow">
+    <include refid="sel"/>
+    WHERE w.id = #{id}
+  </select>
+
+  <select id="findByCode" resultMap="wlRow">
+    <include refid="sel"/>
+    WHERE w.code = #{code}
+  </select>
+
+  <update id="updateCodeById">
+    UPDATE waitlist SET code = #{code} WHERE id = #{id}
+  </update>
+
+  <select id="findQueuedAll" resultMap="wlRow">
+    SELECT w.id, w.code, w.user_id, w.from_name, w.to_name, w.a, w.b, w.travel_date, w.cls,
+           w.deadline, w.created_at, w.status, w.fulfilled_order_id,
+           o.code AS fulfilled_order_code
+    FROM waitlist w
+    LEFT JOIN orders o ON o.id = w.fulfilled_order_id
+    WHERE w.status = '排队中'
+    ORDER BY w.created_at ASC, w.id ASC
+  </select>
+
+  <!-- 兑现候选：同席别同日期同区间按登记顺序加行锁（防同批重复兑现） -->
+  <select id="lockQueuedForMatch" resultMap="wlRow">
+    SELECT w.id, w.code, w.user_id, w.from_name, w.to_name, w.a, w.b, w.travel_date, w.cls,
+           w.deadline, w.created_at, w.status, w.fulfilled_order_id,
+           o.code AS fulfilled_order_code
+    FROM waitlist w
+    LEFT JOIN orders o ON o.id = w.fulfilled_order_id
+    WHERE w.status = '排队中' AND w.cls = #{cls} AND w.travel_date = #{travelDate}
+      AND w.from_name = #{fromName} AND w.to_name = #{toName}
+      AND w.deadline &gt; #{now}
+    ORDER BY w.created_at ASC, w.id ASC
+    FOR UPDATE
+  </select>
+
+  <update id="updateStatus">
+    UPDATE waitlist SET status = #{status} WHERE id = #{id}
+  </update>
+
+  <update id="markFulfilled">
+    UPDATE waitlist SET status = #{status}, fulfilled_order_id = #{fulfilledOrderId}
+    WHERE id = #{id}
+  </update>
+
+  <update id="expireDue">
+    UPDATE waitlist SET status = '已作废'
+    WHERE status = '排队中' AND deadline &lt;= #{now}
+  </update>
+
+</mapper>

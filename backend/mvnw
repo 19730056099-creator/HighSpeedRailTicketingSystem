@@ -1,0 +1,35 @@
+#!/bin/sh
+# =====================================================================
+# 轻量 Maven Wrapper（自举版）
+# - 优先使用本机已安装的 ~/tools/maven-3.9.9 与 ~/tools/jdk-21
+# - 两者不存在时自动从 Apache 官方镜像下载 Maven
+# - 用法与官方 mvnw 一致：./mvnw clean package
+# =====================================================================
+set -e
+
+MAVEN_VERSION=3.9.9
+MAVEN_HOME="$HOME/tools/maven-$MAVEN_VERSION"
+
+# JDK 选择：本机 ~/tools/jdk-21 优先；否则沿用系统 JAVA_HOME
+if [ -x "$HOME/tools/jdk-21/bin/java" ]; then
+  JAVA_HOME="$HOME/tools/jdk-21"
+  export JAVA_HOME
+fi
+
+# Maven 自举下载
+if [ ! -x "$MAVEN_HOME/bin/mvn" ]; then
+  echo "[mvnw] 未找到本地 Maven，开始下载 $MAVEN_VERSION ..."
+  TMP="$(mktemp -d)"
+  URL="https://dlcdn.apache.org/maven/maven-3/$MAVEN_VERSION/binaries/apache-maven-$MAVEN_VERSION-bin.zip"
+  if ! curl -fL --retry 3 -o "$TMP/maven.zip" "$URL"; then
+    URL="https://archive.apache.org/dist/maven/maven-3/$MAVEN_VERSION/binaries/apache-maven-$MAVEN_VERSION-bin.zip"
+    curl -fL --retry 3 -o "$TMP/maven.zip" "$URL"
+  fi
+  mkdir -p "$HOME/tools"
+  unzip -q "$TMP/maven.zip" -d "$HOME/tools"
+  mv "$HOME/tools/apache-maven-$MAVEN_VERSION" "$MAVEN_HOME"
+  rm -rf "$TMP"
+  echo "[mvnw] Maven 已安装到 $MAVEN_HOME"
+fi
+
+exec "$MAVEN_HOME/bin/mvn" "$@"

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsr.mapper.OpMapper">
+
+  <insert id="insert" parameterType="com.hsr.model.OpRow" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO op_log (order_id, user_id, action, text, at)
+    VALUES (#{orderId}, #{userId}, #{action}, #{text}, #{at})
+  </insert>
+
+  <select id="findByOrder" resultType="com.hsr.model.OpRow">
+    SELECT id, order_id AS orderId, user_id AS userId, action, text, at
+    FROM op_log
+    WHERE order_id = #{orderId}
+    ORDER BY at, id
+  </select>
+
+</mapper>
